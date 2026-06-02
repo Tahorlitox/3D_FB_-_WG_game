@@ -1,0 +1,27 @@
+How can we make the players respawn with a cool particle effect?
+
+How can you add a fog effect that gets thicker the further down you look?
+
+How can you add a new type of interactive object, like a bouncy platform?
+
+How would I add a particle effect when a player collects a gem
+
+How can I add a new type of interactive object, like a teleporter?
+
+How can I make a platform that crumbles and disappears after a player stands on it for a few seconds?
+
+How can I add a new level for teamwork mode?
+
+How can you add a new type of collectible that gives the player a temporary speed boost?
+
+How can I make a platform that moves back and forth horizontally?
+
+Refactor the level-building functions to load level data from a JSON object instead of hard-coding it.
+
+How can you add a new type of interactive object, like a trampoline that launches the players into the air?
+
+How can I make platforms move or rotate dynamically during the game?
+
+How can I create a new level layout for the competition mode?
+
+How can I add pushers button on the ground that can activate their own moving platforms (same colors with the pushers and platforms). The difference between levers and pushers is that levers remain as left them, the pushers however must be held.

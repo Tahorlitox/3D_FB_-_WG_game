@@ -8,80 +8,211 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
-        body { margin: 0; overflow: hidden; background-color: #1a202c; }
+        body { margin: 0; overflow: hidden; background-color: #0b0f19; }
         canvas { display: block; }
         .hidden { display: none !important; }
+        
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
         .menu-screen {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             display: flex; flex-direction: column; justify-content: center;
             align-items: center; color: white; font-family: 'Press Start 2P', monospace;
             text-align: center;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #030712 100%);
+            z-index: 10;
         }
-        .menu-screen h1 { font-size: 5rem; color: #4299e1; text-shadow: 4px 4px 0px #2b6cb0; margin-bottom: 3rem; }
+
+        .menu-screen h1 { 
+            font-size: 3.5rem; 
+            line-height: 4.5rem;
+            background: linear-gradient(135deg, #f97316 0%, #ef4444 30%, #3b82f6 70%, #06b6d4 100%);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-animation 8s ease infinite;
+            text-shadow: 0 4px 15px rgba(239, 68, 68, 0.2); 
+            margin-bottom: 3rem; 
+        }
+
         #mode-select { display: flex; gap: 2rem; }
+        
         .mode-button {
             font-family: 'Press Start 2P', monospace; font-size: 1.5rem;
-            padding: 1rem 2rem; border: 4px solid; cursor: pointer;
-            transition: all 0.2s ease-in-out;
+            padding: 1.2rem 2.4rem; border: 4px solid; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 12px;
         }
-        .mode-button:hover { transform: scale(1.1); }
-        #teamwork-button { border-color: #f6e05e; background-color: #ecc94b; color: #975a16; }
-        #teamwork-button:hover { box-shadow: 0 0 20px #f6e05e; }
-        #competition-button { border-color: #f56565; background-color: #e53e3e; color: #742a2a; }
-        #competition-button:hover { box-shadow: 0 0 20px #f56565; }
+        .mode-button:hover { transform: scale(1.08) translateY(-5px); }
+        
+        #teamwork-button { 
+            border-color: #ecc94b; 
+            background: linear-gradient(135deg, #ecc94b 0%, #d69e2e 100%); 
+            color: #4a2800; 
+            box-shadow: 0 0 25px rgba(236, 201, 75, 0.4); 
+        }
+        #teamwork-button:hover { box-shadow: 0 0 40px #f6e05e; }
+        
+        #competition-button { 
+            border-color: #ef4444; 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); 
+            color: #ffffff; 
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.4); 
+        }
+        #competition-button:hover { box-shadow: 0 0 40px #ff6b6b; }
+        
         #game-container { position: relative; }
         #split-border {
             position: absolute; left: 50%; top: 0; bottom: 0;
-            width: 4px; background-color: #ecf0f1;
+            width: 4px; background-color: rgba(255, 255, 255, 0.2);
             transform: translateX(-50%); pointer-events: none;
+            z-index: 1000;
         }
         .menu-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.7); display: flex;
-            justify-content: center; align-items: center; font-family: 'Press Start 2P', monospace;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Press Start 2P', monospace;
+            z-index: 2000;
+            isolation: isolate;
+            -webkit-transform: translate3d(0, 0, 0);
+            transform: translate3d(0, 0, 0);
         }
+        .menu-overlay::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(3, 7, 18, 0.75);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            z-index: -1;
+        }
+        
         .menu-box {
-            background-color: #2d3748; padding: 2rem 3rem; border-radius: 10px;
-            border: 4px solid #4a5568; text-align: center; color: white;
+            background: rgba(17, 24, 39, 0.85); 
+            padding: 3rem 4rem; 
+            border-radius: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.08); 
+            text-align: center; 
+            color: white;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 30px rgba(59, 130, 246, 0.15);
+            max-width: 90%;
         }
-        .menu-box h1 { font-size: 2.5rem; margin-bottom: 2rem; }
+        .menu-box h1 { 
+            font-size: 2.2rem; 
+            margin-bottom: 2rem;
+            background: linear-gradient(to right, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .menu-box p { margin-bottom: 1.8rem; line-height: 1.6rem; color: #9ca3af; }
+
         .menu-box button {
             font-family: 'Press Start 2P', monospace; font-size: 1rem;
-            padding: 0.8rem 1.5rem; border: 3px solid; cursor: pointer;
+            padding: 1rem 1.8rem; border: 3px solid #374151; cursor: pointer;
             transition: all 0.2s ease-in-out; display: block;
-            width: 100%; margin-bottom: 1rem;
+            width: 100%; margin-bottom: 1.2rem;
+            border-radius: 8px;
+            background-color: #1f2937;
+            color: #f3f4f6;
         }
         .menu-box button:last-child { margin-bottom: 0; }
-        .menu-box p { margin-bottom: 1.5rem; }
-        .menu-box button:disabled { background-color: #4a5568; border-color: #2d3748; color: #718096; cursor: not-allowed; }
-        .menu-box button:disabled:hover { transform: none; }
+        .menu-box button:hover:not(:disabled) { 
+            background-color: #3b82f6; 
+            border-color: #60a5fa; 
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+        .menu-box button:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        .menu-box button:disabled { 
+            background-color: #111827; 
+            border-color: #1f2937; 
+            color: #4b5563; 
+            cursor: not-allowed; 
+            opacity: 0.6;
+        }
+        
+        .level-card-button {
+            font-family: 'Press Start 2P', monospace;
+            padding: 1.2rem 1rem !important;
+            border-radius: 12px !important;
+            background: rgba(31, 41, 55, 0.5) !important;
+            border: 3px solid #374151 !important;
+            color: #fff !important;
+            cursor: pointer;
+            transition: all 0.3s ease !important;
+            display: inline-block !important;
+            width: auto !important;
+            min-width: 140px;
+        }
+        .level-card-button:hover:not(:disabled) {
+            border-color: #f59e0b !important;
+            background: rgba(245, 158, 11, 0.15) !important;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.45) !important;
+            color: #fef08a !important;
+        }
+
         #winner-screen {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            background: radial-gradient(circle at center, #1e1b4b 0%, #030712 100%);
             display: flex; flex-direction: column; justify-content: center;
             align-items: center; font-family: 'Press Start 2P', monospace;
             text-align: center; color: white;
+            z-index: 10;
         }
-        #winner-screen h1 { font-size: 4rem; margin-bottom: 2rem; text-shadow: 4px 4px 0px rgba(0,0,0,0.5); animation: pulse 2s infinite; }
-        #winner-screen p { font-size: 1.5rem; margin-bottom: 3rem; opacity: 0.8; }
-        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        #winner-screen h1 { 
+            font-size: 3.5rem; 
+            margin-bottom: 2rem; 
+            background: linear-gradient(to right, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(16, 185, 129, 0.3); 
+            animation: pulse 2s infinite; 
+        }
+        #winner-screen p { font-size: 1.3rem; margin-bottom: 3rem; color: #9ca3af; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+        
         #countdown {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            font-family: 'Press Start 2P', monospace; font-size: 8rem; color: #f56565;
-            text-shadow: 4px 4px 0px rgba(0,0,0,0.5); z-index: 1000; pointer-events: none;
+            font-family: 'Press Start 2P', monospace; font-size: 8rem; color: #ef4444;
+            text-shadow: 0 0 30px rgba(239, 68, 68, 0.6); z-index: 1000; pointer-events: none;
         }
         .gem-ui {
             position: absolute;
             top: 20px;
             font-family: 'Press Start 2P', monospace;
             color: white;
-            font-size: 1rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            font-size: 0.9rem;
+            line-height: 1.5rem;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
             z-index: 100;
             pointer-events: none;
+            overflow: hidden;
+            isolation: isolate;
+            -webkit-mask-image: radial-gradient(white, black);
+            mask-image: radial-gradient(white, black);
+            -webkit-transform: translate3d(0, 0, 0);
+            transform: translate3d(0, 0, 0);
         }
-        #player1-gem-ui { left: 20px; }
-        #player2-gem-ui { left: calc(50% + 20px); }
+        .gem-ui::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(17, 24, 39, 0.6);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            z-index: -1;
+            border-radius: inherit;
+        }
+        #player1-gem-ui { left: 20px; border-left: 5px solid #ef4444; }
+        #player2-gem-ui { left: calc(50% + 20px); border-left: 5px solid #3b82f6; }
     </style>
 </head>
 <body>
@@ -101,6 +232,15 @@
             <button id="back-to-main-button">Back</button>
         </div>
     </div>
+    <div id="level-select-menu" class="menu-screen hidden">
+        <div class="menu-box">
+            <h1 id="level-select-title">Select Level</h1>
+            <div id="level-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+                <!-- Dynamically populated level buttons -->
+            </div>
+            <button id="level-back-button">Back</button>
+        </div>
+    </div>
     <div id="confirmation-dialog" class="menu-screen hidden">
         <div class="menu-box">
             <p>Start a new game?<br>All progress will be lost!</p>
@@ -112,6 +252,7 @@
         <h1 id="winner-text">Player 1 Wins!</h1>
         <p id="winner-subtext">First to reach the finish line!</p>
         <div class="menu-box">
+            <button id="next-level-button" class="hidden">Next Level</button>
             <button id="race-again-button">Play Again</button>
             <button id="back-to-menu-button">Back to Menu</button>
         </div>
@@ -146,6 +287,9 @@
         const newGameButton = document.getElementById('new-game-button');
         const startGameButton = document.getElementById('start-game-button');
         const backToMainButton = document.getElementById('back-to-main-button');
+        const levelSelectMenu = document.getElementById('level-select-menu');
+        const levelGrid = document.getElementById('level-grid');
+        const levelBackButton = document.getElementById('level-back-button');
         const gameContainer = document.getElementById('game-container');
         const pauseMenu = document.getElementById('pause-menu');
         const resumeButton = document.getElementById('resume-button');
@@ -157,6 +301,7 @@
         const winnerScreen = document.getElementById('winner-screen');
         const winnerText = document.getElementById('winner-text');
         const winnerSubtext = document.getElementById('winner-subtext'); 
+        const nextLevelButton = document.getElementById('next-level-button');
         const raceAgainButton = document.getElementById('race-again-button');
         const backToMenuButton = document.getElementById('back-to-menu-button');
         const countdown = document.getElementById('countdown');
@@ -165,6 +310,7 @@
     
         // --- GAME STATE ---
         let gameState = 'menu';
+        let currentLevelIndex = 0;
         let gameMode = 'none';
         let animationFrameId;
         let highestLevelUnlocked = 0;
@@ -205,8 +351,18 @@
     
         // --- SCENE SETUP ---
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x1a202c);
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        // NEW: Add a sand castle skybox for an immersive background
+        const cubeTextureLoader = new THREE.CubeTextureLoader();
+        const skyboxTexture = cubeTextureLoader.load([
+            'https://threejs.org/examples/textures/cube/SwedishRoyalCastle/px.jpg', // right
+            'https://threejs.org/examples/textures/cube/SwedishRoyalCastle/nx.jpg', // left
+            'https://threejs.org/examples/textures/cube/SwedishRoyalCastle/py.jpg', // top
+            'https://threejs.org/examples/textures/cube/SwedishRoyalCastle/ny.jpg', // bottom
+            'https://threejs.org/examples/textures/cube/SwedishRoyalCastle/pz.jpg', // front
+            'https://threejs.org/examples/textures/cube/SwedishRoyalCastle/nz.jpg'  // back
+        ]);
+        scene.background = skyboxTexture;
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         gameContainer.appendChild(renderer.domElement);
         const camera1 = new THREE.PerspectiveCamera(75, (window.innerWidth / 2) / window.innerHeight, 0.1, 1000);
@@ -225,6 +381,14 @@
         const pushers = [];
         const pushableObjects = [];
         const dualPressurePlates = [];
+        
+        // NEW GAME MECHANICS ARRAYS
+        const trampolines = [];
+        const teleporters = [];
+        const crumblingPlatforms = [];
+        const speedBoosts = [];
+        const particles = [];
+
         // NEW: Player 1 (WASD) is now Fireboy (Red), Player 2 (Arrows) is Watergirl (Blue)
         const player1 = createPlayer(0xff3300, 'fire'); // Red
         scene.add(player1);
@@ -235,22 +399,45 @@
             { object: player1, velocityY: 0, isGrounded: true, groundedOn: null, spawnPoint: new THREE.Vector3(-2, 0.5, 0), controls: { forward: 'w', back: 's', left: 'a', right: 'd', jump: ' ', interact: 'e' }, type: 'fire', name: 'Fireboy', walkPhase: 0 },
             { object: player2, velocityY: 0, isGrounded: true, groundedOn: null, spawnPoint: new THREE.Vector3(2, 0.5, 0), controls: { forward: 'arrowup', back: 'arrowdown', left: 'arrowleft', right: 'arrowright', jump: 'shift', interact: 'enter' }, type: 'water', name: 'Watergirl', walkPhase: 0 }
         ];
-        const floorGeometry = new THREE.PlaneGeometry(120, 120);
-        // NEW: Floor material and mesh with color of real earth
-        const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513, side: THREE.DoubleSide });
-        floorMaterial.map = new THREE.TextureLoader().load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');
-        floorMaterial.map.wrapS = THREE.RepeatWrapping;
-        floorMaterial.map.wrapT = THREE.RepeatWrapping;
-        floorMaterial.map.repeat.set(15, 15);
-        floorMaterial.needsUpdate = true;
-        floorMaterial.side = THREE.DoubleSide; // Ensure both sides are rendered
-        floorMaterial.transparent = true; // Allow transparency for better visuals
-        floorMaterial.opacity = 0.9; // Slightly transparent for a better look
-        floorGeometry.computeVertexNormals(); // Ensure normals are correct for lighting
-        const floor = new THREE.Mesh(floorGeometry, floorMaterial);
-        floor.rotation.x = -Math.PI / 2;
-        scene.add(floor);
-        platforms.push(floor);
+        const platformTexture = new THREE.TextureLoader().load('https://threejs.org/examples/textures/brick_diffuse.jpg');
+        platformTexture.wrapS = THREE.RepeatWrapping;
+        platformTexture.wrapT = THREE.RepeatWrapping;
+
+        // NEW: Add invisible walls and ceiling for collision, replaced by skybox visually
+        const invisibleMaterial = new THREE.MeshBasicMaterial({ visible: false });
+        const wallHeight = 50;
+        const worldSize = 120;
+
+        // Ceiling
+        const ceiling = new THREE.Mesh(new THREE.BoxGeometry(worldSize, 1, worldSize), invisibleMaterial);
+        ceiling.position.y = wallHeight;
+        scene.add(ceiling);
+        platforms.push(ceiling); // Add to platforms for collision
+
+        // Back Wall (at z = -60)
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(worldSize, wallHeight, 1), invisibleMaterial);
+        backWall.position.set(0, wallHeight / 2, -worldSize / 2);
+        scene.add(backWall);
+        platforms.push(backWall);
+
+        // Front Wall (at z = 60)
+        const frontWall = new THREE.Mesh(new THREE.BoxGeometry(worldSize, wallHeight, 1), invisibleMaterial);
+        frontWall.position.set(0, wallHeight / 2, worldSize / 2);
+        scene.add(frontWall);
+        platforms.push(frontWall);
+
+        // Left Wall (at x = -60)
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(1, wallHeight, worldSize), invisibleMaterial);
+        leftWall.position.set(-worldSize / 2, wallHeight / 2, 0);
+        scene.add(leftWall);
+        platforms.push(leftWall);
+
+        // Right Wall (at x = 60)
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(1, wallHeight, worldSize), invisibleMaterial);
+        rightWall.position.set(worldSize / 2, wallHeight / 2, 0);
+        scene.add(rightWall);
+        platforms.push(rightWall);
+
         // very bright ambient light
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.5); 
         scene.add(ambientLight);
@@ -314,88 +501,177 @@
         const playerSpeed = 0.1;
         const playerRotationSpeed = 0.05;
         const gravity = -0.015;
-        const jumpHeight = 0.3;
+        const jumpHeight = 0.35;
 
         function createPlayer(color, type) {
-    const playerGroup = new THREE.Group();
+            const playerGroup = new THREE.Group();
 
-    // Materials
-    const bodyMaterial = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5 });
-    const eyeWhiteMaterial = new THREE.MeshBasicMaterial({ color: 0xffffcc });
-    const pupilMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const voxelSize = 0.055;
+            const boxGeo = new THREE.BoxGeometry(voxelSize, voxelSize, voxelSize);
 
-    // Head (Voxel structure)
-    const headGroup = new THREE.Group();
-    const headColor = (type === 'fire') ? 0xff3333 : 0x3399ff;
+            function addVoxel(parent, c, vx, vy, vz, emissiveInt = 0.3) {
+                const mat = new THREE.MeshStandardMaterial({
+                    color: c,
+                    emissive: c,
+                    emissiveIntensity: emissiveInt,
+                    roughness: 0.6,
+                    metalness: 0.1
+                });
+                const m = new THREE.Mesh(boxGeo, mat);
+                m.position.set(vx * voxelSize, vy * voxelSize, vz * voxelSize);
+                parent.add(m);
+                return m;
+            }
 
-    const voxelMaterial = new THREE.MeshStandardMaterial({ color: headColor, emissive: headColor, emissiveIntensity: 0.4 });
-    
-    // Create voxel head as a grid of blocks
-    for (let x = -1; x <= 1; x++) {
-        for (let y = 0; y <= 2; y++) {
-            for (let z = -1; z <= 1; z++) {
-                if (Math.random() > 0.3 || y > 0) { // random blocky shape
-                    const block = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), voxelMaterial);
-                    block.position.set(x * 0.2, y * 0.2, z * 0.2);
-                    headGroup.add(block);
+            // Define themed colors
+            const primaryColor = (type === 'fire') ? 0xFF8C00 : 0x00BFFF;
+            const secondaryColor = (type === 'fire') ? 0xFF4500 : 0x1E90FF;
+            const detailColor = (type === 'fire') ? 0xFFD700 : 0x87CEFA;
+            const hairColor = (type === 'fire') ? 0xFF0000 : 0x1E90FF;
+
+            // --- Head ---
+            const headGroup = new THREE.Group();
+            headGroup.position.y = 1.35;
+
+            // Generate detailed head voxels
+            for (let x = -2; x <= 2; x++) {
+                for (let y = -2; y <= 2; y++) {
+                    for (let z = -2; z <= 2; z++) {
+                        if (Math.abs(x) === 2 && Math.abs(y) === 2 && Math.abs(z) === 2) continue;
+                        addVoxel(headGroup, detailColor, x, y, z, 0.4);
+                    }
                 }
             }
+
+            // Eyes
+            const eyeGeo = new THREE.BoxGeometry(0.12, 0.12, 0.04);
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const pupilMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            
+            const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+            leftEye.position.set(-0.12, 0.05, 0.13);
+            const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+            rightEye.position.set(0.12, 0.05, 0.13);
+            headGroup.add(leftEye, rightEye);
+
+            const leftPupil = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), pupilMat);
+            leftPupil.position.set(-0.12, 0.05, 0.155);
+            const rightPupil = leftPupil.clone();
+            rightPupil.position.x = 0.12;
+            headGroup.add(leftPupil, rightPupil);
+
+            // Hair
+            if (type === 'fire') {
+                // Flame hair spikes
+                for (let x = -2; x <= 2; x++) {
+                    for (let z = -2; z <= 2; z++) {
+                        const height = 4 - (Math.abs(x) + Math.abs(z));
+                        for (let y = 3; y <= 3 + height; y++) {
+                            addVoxel(headGroup, hairColor, x, y, z, 0.8);
+                        }
+                    }
+                }
+            } else {
+                // Water hair bundle
+                for (let x = -2; x <= 2; x++) {
+                    for (let y = 1; y <= 3; y++) {
+                        for (let z = -3; z <= 1; z++) {
+                            if (z < -1 || y > 1 || Math.abs(x) > 1) {
+                                addVoxel(headGroup, hairColor, x, y, z, 0.6);
+                            }
+                        }
+                    }
+                }
+                // Ponytail drop
+                for (let y = -2; y <= 1; y++) {
+                    addVoxel(headGroup, hairColor, 2, y, -3, 0.6);
+                    addVoxel(headGroup, hairColor, 2, y - 1, -4, 0.6);
+                }
+            }
+
+            // Rotate head 180 degrees to face forward
+            headGroup.rotation.y = Math.PI;
+            playerGroup.add(headGroup);
+
+            // --- Body ---
+            const body = new THREE.Group();
+            body.position.y = 0.75;
+            for (let x = -3; x <= 3; x++) {
+                for (let y = -4; y <= 4; y++) {
+                    for (let z = -2; z <= 2; z++) {
+                        let voxelColor = primaryColor;
+                        if (type === 'water') {
+                            if (y < -2) voxelColor = secondaryColor;
+                        } else {
+                            if (Math.abs(y) < 2 && Math.abs(x) < 2) voxelColor = secondaryColor;
+                        }
+                        addVoxel(body, voxelColor, x, y, z);
+                    }
+                }
+            }
+            playerGroup.add(body);
+
+            // --- Left Arm ---
+            const armL = new THREE.Group();
+            armL.position.set(-0.35, 1.0, 0);
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -5; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        const c = (y > -2) ? primaryColor : detailColor;
+                        addVoxel(armL, c, x, y, z);
+                    }
+                }
+            }
+            playerGroup.add(armL);
+
+            // --- Right Arm ---
+            const armR = new THREE.Group();
+            armR.position.set(0.35, 1.0, 0);
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -5; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        const c = (y > -2) ? primaryColor : detailColor;
+                        addVoxel(armR, c, x, y, z);
+                    }
+                }
+            }
+            playerGroup.add(armR);
+
+            // --- Left Leg ---
+            const legL = new THREE.Group();
+            legL.position.set(-0.16, 0.35, 0);
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -4; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        const c = (y > -2) ? secondaryColor : hairColor;
+                        addVoxel(legL, c, x, y, z);
+                    }
+                }
+            }
+            playerGroup.add(legL);
+
+            // --- Right Leg ---
+            const legR = new THREE.Group();
+            legR.position.set(0.16, 0.35, 0);
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -4; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        const c = (y > -2) ? secondaryColor : hairColor;
+                        addVoxel(legR, c, x, y, z);
+                    }
+                }
+            }
+            playerGroup.add(legR);
+
+            // Glowing point light centered on player
+            const glowColor = (type === 'fire') ? 0xff6600 : 0x00aaff;
+            const glow = new THREE.PointLight(glowColor, 1.2, 4);
+            glow.position.y = 1.35;
+            playerGroup.add(glow);
+
+            playerGroup.userData.anim = { headGroup, body, armL, armR, legL, legR };
+            return playerGroup;
         }
-    }
-
-    // Top flame or water bun
-    if (type === 'fire') {
-        for (let i = 0; i < 3; i++) {
-            const flame = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.2), voxelMaterial);
-            flame.position.set((i - 1) * 0.2, 0.7, 0);
-            headGroup.add(flame);
-        }
-    } else {
-        const bun = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.4), voxelMaterial);
-        bun.position.set(0, 0.7, 0);
-        headGroup.add(bun);
-    }
-
-    // Eyes
-    const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.05), eyeWhiteMaterial);
-    eyeL.position.set(-0.2, 0.4, 0.35);
-    const eyeR = eyeL.clone();
-    eyeR.position.x = 0.2;
-
-    const pupilL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.05), pupilMaterial);
-    pupilL.position.set(-0.2, 0.4, 0.38);
-    const pupilR = pupilL.clone();
-    pupilR.position.x = 0.2;
-
-    headGroup.add(eyeL, eyeR, pupilL, pupilR);
-    headGroup.position.y = 1.5;
-    // rotate head 180 degrees to face forward
-    headGroup.rotation.y = Math.PI;
-
-    // Body (simple block)
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.4), voxelMaterial);
-    body.position.y = 0.8;
-
-    // Arms
-    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 0.15), voxelMaterial);
-    armL.position.set(-0.35, 1, 0);
-    const armR = armL.clone();
-    armR.position.x = 0.35;
-
-    // Legs
-    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.5, 0.2), voxelMaterial);
-    legL.position.set(-0.15, 0.25, 0);
-    const legR = legL.clone();
-    legR.position.x = 0.15;
-
-    // Light emission (optional glow)
-    const glow = new THREE.PointLight(color, 1, 5);
-    glow.position.y = 1.5;
-
-    playerGroup.add(body, headGroup, armL, armR, legL, legR, glow);
-    playerGroup.userData.anim = { headGroup, body, armL, armR, legL, legR };
-    return playerGroup;
-}
 
     
         function clearLevel() {
@@ -427,6 +703,25 @@
             pushers.length = 0;
             pushableObjects.forEach(p => scene.remove(p.mesh));
             pushableObjects.length = 0;
+
+            // CLEAR NEW GAMEPLAY MECHANICS ARRAYS
+            trampolines.forEach(t => scene.remove(t.mesh));
+            trampolines.length = 0;
+            teleporters.forEach(t => {
+                scene.remove(t.mesh);
+                scene.remove(t.ring);
+            });
+            teleporters.length = 0;
+            crumblingPlatforms.forEach(cp => scene.remove(cp.mesh));
+            crumblingPlatforms.length = 0;
+            speedBoosts.forEach(sb => scene.remove(sb.mesh));
+            speedBoosts.length = 0;
+            particles.forEach(p => {
+                scene.remove(p.mesh);
+                p.mesh.geometry.dispose();
+                p.mesh.material.dispose();
+            });
+            particles.length = 0;
 
             totalRedCollectibles = 0;
             totalBlueCollectibles = 0;
@@ -664,262 +959,567 @@
             });
         }
         */
-        function buildTeamworkLevel() {
-            clearLevel();
 
-            // --- MATERIALS ---
-            const platMat = new THREE.MeshStandardMaterial({ color: 0x68d391 });
-            const hazardRedMat = new THREE.MeshStandardMaterial({ color: 0xe53e3e });
-            const hazardBlueMat = new THREE.MeshStandardMaterial({ color: 0x3182ce });
-            const leverBaseMat = new THREE.MeshStandardMaterial({ color: 0x4a5568 });
-            const leverHandleMat = new THREE.MeshStandardMaterial({ color: 0xa0aec0 });
+        // --- DATA-DRIVEN LEVEL DESIGN ---
+        const teamworkLevels = [
+            {
+                name: "Forest Temple",
+                spawn1: [0, 2, 6],
+                spawn2: [0, 5, 6],
+                layout: [
+                    // --- Floor 1: Starting Area ---
+                    { type: 'platform', shape: 'box', size: [4, 1, 24], pos: [0, 0, 0] }, 
+                    { type: 'platform', shape: 'box', size: [4, 1, 12], pos: [0, 4.5, 6] }, 
+                    
+                    // Fire hazard area
+                    { type: 'platform', shape: 'curve', path: [[0, 0.5, -12], [0, -0.5, -14], [0, 0.5, -16]], width: 4, thickness: 0.5 },
+                    { type: 'hazard', kind: 'fire', size: [4, 0.5, 4], pos: [0, 0, -14], harmfulTo: 1 },
+                    { type: 'collectible', kind: 'fire', pos: [0, 1.5, -14] },
+                    // platform between hazards
+                    { type: 'platform', shape: 'box', size: [4, 1, 4], pos: [0, 0, -18] },
+                    // Water hazard area
+                    { type: 'platform', shape: 'curve', path: [[0, 0.5, -20], [0, -0.5, -22], [0, 0.5, -24]], width: 4, thickness: 0.5 },
+                    { type: 'hazard', kind: 'water', size: [4, 0.5, 4], pos: [0, 0, -22], harmfulTo: 0 },
+                    { type: 'collectible', kind: 'water', pos: [0, 1.5, -22] },
+                    // platform after hazards
+                    { type: 'platform', shape: 'box', size: [4, 1, 4], pos: [0, 0, -26] },
+                    { type: 'platform', shape: 'box', size: [4, 3, 6], pos: [0, 1.5,-31] },
+                    { type: 'platform', shape: 'rightTrapezoid', size: { bBase: 6, tBase: 3, height: 2, depth: 4 }, pos: [2, 3, -34], rotation: [0, -Math.PI / 2, 0] },
+                    
+                    // --- Floor 2: Lever and Moving Platform ---
+                    { type: 'platform', shape: 'box', size: [4, 1, 20], pos: [0, 10, 2] },
+                    { type: 'platform', shape: 'box', size: [4, 1, 12], pos: [0, 6.5, -12] },
+                    { type: 'platform', shape: 'curve', path: [[0, 7, -18], [0, 6, -20], [0, 7, -22]], width: 4, thickness: 0.5 },
+                    { type: 'hazard', kind: 'neutral', size: [4, 0.5, 4], pos: [0, 6.5, -20], harmfulTo: 'both' },
+                    { type: 'platform', shape: 'box', size: [4, 1, 6], pos: [0, 6.5, -25] },
+                    {
+                        type: 'mechanism',
+                        kind: 'lever',
+                        pos: [0, 11, 0], 
+                        color: 'yellow', 
+                        linksTo: {
+                            type: 'movingPlatform',
+                            size: [4, 0.5, 4],
+                            path: [ [0, 15, 10], [0, 12, 10] ], 
+                            speed: 0.03
+                        }
+                    },
+
+                    // --- Floor 3: Pusher Puzzle and Goal ---
+                    { type: 'platform', shape: 'box', size: [4, 1, 22], pos: [0, 15, -3] },
+                    { type: 'platform', shape: 'box', size: [4, 1, 22], pos: [0, 13, -23] },
+                    {
+                        type: 'mechanism',
+                        kind: 'pressurePlate', 
+                        pos: [0, 15.5, 0],   
+                        color: '#9f7aea',      
+                        size: [1, 0.2, 1],
+                        linksTo: {
+                            name: 'floor3Gate',    
+                            type: 'movingPlatform', 
+                            size: [4, 0.5, 4],       
+                            path: [[0, 19.8, -30.5], [0, 14, -30.5]],  
+                            speed: 0.03
+                        }
+                    },
+                    {
+                        type: 'mechanism',
+                        kind: 'pressurePlate', 
+                        pos: [0, 20.5, -23],    
+                        size: [1, 0.2, 1],
+                        linksTo: { name: 'floor3Gate' }
+                    },
+
+                    // Floor 4 : moveable pushable objects and collectibles
+                    { type: 'platform', shape: 'box', size: [4, 1, 41], pos: [0, 20, -8] },
+                    { type: 'platform', shape: 'rightTrapezoid', size: { bBase: 10, tBase: 6, height: 3, depth: 4 }, pos: [-2, 20, -12], rotation: [0, Math.PI / 2, 0] }, 
+                    { type: 'pushable', shape: 'box', size: [2, 2, 2], pos: [0, 23, -14] },
+                    { type: 'platform', shape: 'box', size: [4, 6, 6], pos: [0, 23, 10] },
+                    { type: 'collectible', kind: 'water', pos: [0, 27, 10] },
+
+                    // Final floor: goal
+                    { type: 'platform', shape: 'box', size: [4, 1, 32], pos: [0, 26, -17] },
+                    { type: 'platform', shape: 'rightTrapezoid', size: { bBase: 6, tBase: 4, height: 1, depth: 4 }, pos: [2, 29.5, -1], rotation: [0, -Math.PI / 2, 0] }, 
+                    { type: 'platform', shape: 'rightTrapezoid', size: { bBase: 8, tBase: 4, height: 4.5, depth: 4 }, pos: [-2, 26, -1], rotation: [0, Math.PI / 2, 0] },
+                    { type: 'platform', shape: 'box', size: [4, 3.5, 6], pos: [0, 24.5, -4] },
+                    { type: 'goal', kind: 'fire', pos: [-2, 28, -27] },
+                    { type: 'goal', kind: 'water', pos: [-2, 28, -31] },
+
+                    // --- MURS EXTERIEURS ---
+                    { type: 'platform', shape: 'box', size: [12, 2, 60], pos: [0, -1.5, -12] },
+                    { type: 'platform', shape: 'box', size: [12, 2, 60], pos: [0, 43, -12] },
+                    { type: 'platform', shape: 'box', size: [12, 56, 2], pos: [0, 16, 13] },
+                    { type: 'platform', shape: 'box', size: [12, 56, 2], pos: [0, 16, -35] },
+                    { type: 'platform', shape: 'box', size: [2, 56, 60], pos: [-3, 16, -12] },
+                    { type: 'platform', shape: 'box', size: [2, 56, 60], pos: [3, 16, -12] }
+                ]
+            },
+            {
+                name: "Portal Sanctuary",
+                spawn1: [0, 1.5, 6],
+                spawn2: [0, 1.5, 9],
+                layout: [
+                    // Floor 1: Start
+                    { type: 'platform', shape: 'box', size: [4, 1, 16], pos: [0, 0, 8] },
+                    { type: 'speedBoost', pos: [0, 1.2, 4] },
+                    
+                    // Crumbling platforms path
+                    { type: 'crumblingPlatform', size: [3, 0.5, 3], pos: [0, 0, -2] },
+                    { type: 'crumblingPlatform', size: [3, 0.5, 3], pos: [0, 0, -7] },
+                    { type: 'crumblingPlatform', size: [3, 0.5, 3], pos: [0, 0, -12] },
+                    
+                    // Platform with teleporter 1
+                    { type: 'platform', shape: 'box', size: [4, 1, 6], pos: [0, 0, -18] },
+                    { type: 'teleporter', color: '#3b82f6', pos: [0, 0.6, -18], targetPos: [0, 8.6, 6] },
+                    { type: 'collectible', kind: 'fire', pos: [0, 1.5, -2] },
+                    { type: 'collectible', kind: 'water', pos: [0, 1.5, -12] },
+
+                    // Floor 2: Destination of portal 1
+                    { type: 'platform', shape: 'box', size: [4, 1, 8], pos: [0, 8, 6] },
+                    { type: 'teleporter', color: '#3b82f6', pos: [0, 8.6, 6], targetPos: [0, 0.6, -18] },
+                    
+                    // Pressure Plate and gate
+                    { type: 'platform', shape: 'box', size: [4, 1, 10], pos: [0, 8, -6] },
+                    {
+                        type: 'mechanism',
+                        kind: 'pressurePlate',
+                        pos: [0, 8.6, 8],
+                        color: '#ef4444',
+                        size: [1, 0.2, 1],
+                        linksTo: {
+                            name: 'sanctuaryGate',
+                            type: 'movingPlatform',
+                            size: [4, 0.5, 4],
+                            path: [[0, 10.8, -1.5], [0, 7, -1.5]],
+                            speed: 0.03
+                        }
+                    },
+                    {
+                        type: 'mechanism',
+                        kind: 'pressurePlate',
+                        pos: [0, 8.6, -6],
+                        size: [1, 0.2, 1],
+                        linksTo: { name: 'sanctuaryGate' }
+                    },
+                    
+                    // Trampoline jump area
+                    { type: 'platform', shape: 'box', size: [4, 1, 8], pos: [0, 8, -18] },
+                    { type: 'trampoline', size: [2, 0.4, 2], pos: [0, 8.6, -18], force: 0.65 },
+                    
+                    // High ledge
+                    { type: 'platform', shape: 'box', size: [4, 1, 10], pos: [0, 17, -10] },
+                    { type: 'collectible', kind: 'neutral', pos: [0, 18.5, -10] },
+                    
+                    // Goal doors
+                    { type: 'goal', kind: 'fire', pos: [-1.2, 18.5, -12] },
+                    { type: 'goal', kind: 'water', pos: [1.2, 18.5, -12] },
+
+                    // Outer walls
+                    { type: 'platform', shape: 'box', size: [12, 2, 60], pos: [0, -1.5, -12] },
+                    { type: 'platform', shape: 'box', size: [12, 2, 60], pos: [0, 30, -12] },
+                    { type: 'platform', shape: 'box', size: [12, 40, 2], pos: [0, 10, 13] },
+                    { type: 'platform', shape: 'box', size: [12, 40, 2], pos: [0, 10, -35] },
+                    { type: 'platform', shape: 'box', size: [2, 40, 60], pos: [-3, 10, -12] },
+                    { type: 'platform', shape: 'box', size: [2, 40, 60], pos: [3, 10, -12] }
+                ]
+            },
+            {
+                name: "Trampoline Heights",
+                spawn1: [0, 1.5, 6],
+                spawn2: [0, 1.5, 9],
+                layout: [
+                    // Floor 1: Start
+                    { type: 'platform', shape: 'box', size: [4, 1, 16], pos: [0, 0, 8] },
+                    { type: 'speedBoost', pos: [0, 1.5, 4] },
+                    
+                    // Trampolines to jump up
+                    { type: 'trampoline', size: [2, 0.4, 2], pos: [0, 0.6, 12], force: 0.6 },
+                    
+                    // Floating platform 1
+                    { type: 'platform', shape: 'box', size: [4, 1, 4], pos: [0, 6, 2] },
+                    { type: 'collectible', kind: 'fire', pos: [0, 7.5, 2] },
+
+                    // Bouncy trampoline at y=6
+                    { type: 'platform', shape: 'box', size: [4, 1, 4], pos: [0, 6, -6] },
+                    { type: 'trampoline', size: [2, 0.4, 2], pos: [0, 6.6, -6], force: 0.7 },
+
+                    // High Platform at y=14
+                    { type: 'platform', shape: 'box', size: [4, 1, 8], pos: [0, 14, -6] },
+                    { type: 'collectible', kind: 'water', pos: [0, 15.5, -6] },
+
+                    // Crumbling platforms
+                    { type: 'crumblingPlatform', size: [3, 0.5, 3], pos: [0, 14, 2] },
+                    { type: 'crumblingPlatform', size: [3, 0.5, 3], pos: [0, 14, 8] },
+                    
+                    // Moving platform
+                    {
+                        type: 'mechanism',
+                        kind: 'lever',
+                        pos: [0, 15, -8],
+                        color: 'cyan',
+                        linksTo: {
+                            type: 'movingPlatform',
+                            size: [4, 0.5, 4],
+                            path: [[0, 18, 14], [0, 18, 20]],
+                            speed: 0.04
+                        }
+                    },
+                    
+                    // Final goals platform at y=20
+                    { type: 'platform', shape: 'box', size: [4, 1, 10], pos: [0, 20, 20] },
+                    { type: 'goal', kind: 'fire', pos: [-1.2, 21.5, 20] },
+                    { type: 'goal', kind: 'water', pos: [1.2, 21.5, 20] },
+
+                    // Outer walls
+                    { type: 'platform', shape: 'box', size: [12, 2, 60], pos: [0, -1.5, 12] },
+                    { type: 'platform', shape: 'box', size: [12, 2, 60], pos: [0, 32, 12] },
+                    { type: 'platform', shape: 'box', size: [12, 40, 2], pos: [0, 10, 27] },
+                    { type: 'platform', shape: 'box', size: [12, 40, 2], pos: [0, 10, -15] },
+                    { type: 'platform', shape: 'box', size: [2, 40, 60], pos: [-3, 10, 6] },
+                    { type: 'platform', shape: 'box', size: [2, 40, 60], pos: [3, 10, 6] }
+                ]
+            }
+        ];
+
+        const competitionLevels = [
+            {
+                name: "Duel Arena",
+                spawn1: [-6, 1.5, 2],
+                spawn2: [6, 1.5, 2],
+                layout: [
+                    { type: 'platform', shape: 'box', size: [3, 1, 3], pos: [-6, 1, 0] }, 
+                    { type: 'platform', shape: 'box', size: [3, 1, 3], pos: [6, 1, 0] },
+                    { type: 'platform', shape: 'box', size: [2, 1, 6], pos: [-6, 3, -8] }, 
+                    { type: 'platform', shape: 'box', size: [2, 1, 6], pos: [6, 3, -8] },
+                    { type: 'platform', shape: 'box', size: [2, 1, 2], pos: [-3, 5, -15] }, 
+                    { type: 'platform', shape: 'box', size: [2, 1, 2], pos: [3, 5, -15] },
+                    { type: 'platform', shape: 'box', size: [8, 1, 3], pos: [0, 7, -20] },
+                    { type: 'hazard', kind: 'fire', size: [2, 0.5, 2], pos: [-6, 3.75, -6], harmfulTo: 1 }, 
+                    { type: 'hazard', kind: 'water', size: [2, 0.5, 2], pos: [6, 3.75, -6], harmfulTo: 0 }, 
+                    { type: 'goal', kind: 'fire', pos: [-1.5, 8.5, -20] }, 
+                    { type: 'goal', kind: 'water', pos: [1.5, 8.5, -20] },
+                    { type: 'collectible', kind: 'fire', pos: [-6, 2, -4] }, 
+                    { type: 'collectible', kind: 'water', pos: [6, 2, -4] },
+                    { type: 'collectible', kind: 'fire', pos: [-6, 4, -12] }, 
+                    { type: 'collectible', kind: 'water', pos: [6, 4, -12] }
+                ]
+            },
+            {
+                name: "Portal Chase",
+                spawn1: [-6, 1.5, 2],
+                spawn2: [6, 1.5, 2],
+                layout: [
+                    // Start platforms
+                    { type: 'platform', shape: 'box', size: [3, 1, 3], pos: [-6, 1, 0] }, 
+                    { type: 'platform', shape: 'box', size: [3, 1, 3], pos: [6, 1, 0] },
+                    // Speed boost
+                    { type: 'speedBoost', pos: [-6, 1.8, -1] }, 
+                    { type: 'speedBoost', pos: [6, 1.8, -1] },
+                    
+                    // Portals leading to second layer
+                    { type: 'teleporter', color: '#ef4444', pos: [-6, 1.6, -2], targetPos: [-3, 8.6, -10] },
+                    { type: 'teleporter', color: '#3b82f6', pos: [6, 1.6, -2], targetPos: [3, 8.6, -10] },
+                    
+                    // Platform at y=8
+                    { type: 'platform', shape: 'box', size: [4, 1, 4], pos: [-3, 8, -10] }, 
+                    { type: 'platform', shape: 'box', size: [4, 1, 4], pos: [3, 8, -10] },
+                    { type: 'teleporter', color: '#ef4444', pos: [-3, 8.6, -10], targetPos: [-6, 1.6, -2] },
+                    { type: 'teleporter', color: '#3b82f6', pos: [3, 8.6, -10], targetPos: [6, 1.6, -2] },
+
+                    // Collectibles on layer 2
+                    { type: 'collectible', kind: 'fire', pos: [-3, 9.5, -10] }, 
+                    { type: 'collectible', kind: 'water', pos: [3, 9.5, -10] },
+
+                    // Crumbling platforms leading to goal
+                    { type: 'crumblingPlatform', size: [2, 0.4, 2], pos: [-2, 8, -16] },
+                    { type: 'crumblingPlatform', size: [2, 0.4, 2], pos: [2, 8, -16] },
+
+                    // Goal platform at y=10
+                    { type: 'platform', shape: 'box', size: [8, 1, 3], pos: [0, 10, -22] },
+                    { type: 'goal', kind: 'fire', pos: [-1.5, 11.5, -22] }, 
+                    { type: 'goal', kind: 'water', pos: [1.5, 11.5, -22] }
+                ]
+            }
+        ];
+
+        function buildLevelFromLayout(levelData) {
+            // --- MATERIALS (reusable) ---
+            const platMat = new THREE.MeshStandardMaterial({ map: platformTexture });
+            const hazardMats = {
+                fire: new THREE.MeshStandardMaterial({ color: 0xe53e3e }),
+                water: new THREE.MeshStandardMaterial({ color: 0x3182ce }),
+                neutral: new THREE.MeshStandardMaterial({ color: 0x68d391 })
+            };
             const movingPlatMat = new THREE.MeshStandardMaterial({ color: 0xf6e05e });
             const doorMat = new THREE.MeshStandardMaterial({ color: 0x4a5568 });
             const pressurePlateMat = new THREE.MeshStandardMaterial({ color: 0xf6ad55 });
-            const dualPlateMat = new THREE.MeshStandardMaterial({ color: 0x9f7aea, emissive: 0x9f7aea, emissiveIntensity: 0.2 });
+            const leverBaseMat = new THREE.MeshStandardMaterial({ color: 0x4a5568 });
+            const leverHandleMat = new THREE.MeshStandardMaterial({ color: 0xa0aec0 });
             const pushableMat = new THREE.MeshStandardMaterial({ color: 0x718096, metalness: 0.2, roughness: 0.8 });
-            const fireDoorMat = new THREE.MeshStandardMaterial({ color: 0xff3300, emissive: 0xff3300, emissiveIntensity: 0.6, transparent: true, opacity: 0.6 });
-            const waterDoorMat = new THREE.MeshStandardMaterial({ color: 0x3366ff, emissive: 0x3366ff, emissiveIntensity: 0.6, transparent: true, opacity: 0.6 });
-            const redGemMat = new THREE.MeshStandardMaterial({ color: 0xff5555, emissive: 0xff5555, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3 });
-            const blueGemMat = new THREE.MeshStandardMaterial({ color: 0x5599ff, emissive: 0x5599ff, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3 });
-            const neutralGemMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, emissive: 0xcccccc, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.1 });
+            const goalMats = {
+                fire: new THREE.MeshStandardMaterial({ color: 0xff3300, emissive: 0xff3300, emissiveIntensity: 0.6, transparent: true, opacity: 0.6 }),
+                water: new THREE.MeshStandardMaterial({ color: 0x3366ff, emissive: 0x3366ff, emissiveIntensity: 0.6, transparent: true, opacity: 0.6 })
+            };
+            const gemMats = {
+                fire: new THREE.MeshStandardMaterial({ color: 0xff5555, emissive: 0xff5555, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3 }),
+                water: new THREE.MeshStandardMaterial({ color: 0x5599ff, emissive: 0x5599ff, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3 }),
+                neutral: new THREE.MeshStandardMaterial({ color: 0xcccccc, emissive: 0xcccccc, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.1 })
+            };
             const gemGeo = new THREE.OctahedronGeometry(0.3, 0);
 
+            // --- SEQUENTIAL LEVEL BUILDER LOOP ---
+            levelData.forEach(data => {
+                let mesh;
+                let geometry;
 
-            // --- SECTION 1: THE SPLIT PATH ---
+                switch (data.type) {
+                    case 'platform': {
+                        const extrudeSettings = { steps: 1, depth: data.size?.depth || 2, bevelEnabled: false };
+                        switch (data.shape) {
+                            case 'box':
+                                geometry = new THREE.BoxGeometry(...data.size);
+                                mesh = new THREE.Mesh(geometry, platMat);
+                                mesh.position.set(...data.pos);
+                                break;
+                            case 'triangle':
+                                const triShape = new THREE.Shape().moveTo(0, 0).lineTo(data.size.base / 2, data.size.height).lineTo(data.size.base, 0).lineTo(0, 0);
+                                geometry = new THREE.ExtrudeGeometry(triShape, extrudeSettings);
+                                mesh = new THREE.Mesh(geometry, platMat);
+                                mesh.position.set(...data.pos);
+                                break;
+                            case 'trapezoid':
+                                const trapSideOffset = (data.size.bBase - data.size.tBase) / 2;
+                                const trapShape = new THREE.Shape().moveTo(0, 0).lineTo(data.size.bBase, 0).lineTo(data.size.bBase - trapSideOffset, data.size.height).lineTo(trapSideOffset, data.size.height).lineTo(0, 0);
+                                geometry = new THREE.ExtrudeGeometry(trapShape, extrudeSettings);
+                                mesh = new THREE.Mesh(geometry, platMat);
+                                mesh.position.set(...data.pos);
+                                break;
+                            case 'rightTrapezoid': {
+                                const { bBase, tBase, height } = data.size;
+                                const rightTrapShape = new THREE.Shape()
+                                    .moveTo(0, 0)       
+                                    .lineTo(bBase, 0)   
+                                    .lineTo(tBase, height) 
+                                    .lineTo(0, height)  
+                                    .lineTo(0, 0);      
+                                geometry = new THREE.ExtrudeGeometry(rightTrapShape, extrudeSettings);
+                                mesh = new THREE.Mesh(geometry, platMat);
+                                mesh.position.set(...data.pos);
+                                break;
+                            }
+                            case 'curve':
+                                const curve = new THREE.CatmullRomCurve3(data.path.map(p => new THREE.Vector3(...p)));
+                                const shape = new THREE.Shape().moveTo(-data.width / 2, 0).lineTo(data.width / 2, 0).lineTo(data.width / 2, -data.thickness).lineTo(-data.width / 2, -data.thickness).lineTo(-data.width / 2, 0);
+                                const curveExtrudeSettings = { steps: 50, bevelEnabled: false, extrudePath: curve };
+                                geometry = new THREE.ExtrudeGeometry(shape, curveExtrudeSettings);
+                                mesh = new THREE.Mesh(geometry, platMat);
+                                break;
+                        }
+                        if (mesh) {
+                            if (data.rotation) {
+                                mesh.rotation.set(...data.rotation);
+                            }
+                            scene.add(mesh);
+                            platforms.push(mesh);
+                        }
+                        break;
+                    }
+                    case 'hazard': {
+                        mesh = new THREE.Mesh(new THREE.BoxGeometry(...data.size), hazardMats[data.kind] || hazardMats['neutral']);
+                        mesh.position.set(...data.pos);
+                        scene.add(mesh);
+                        if (data.harmfulTo === 'both') {
+                            hazards.push({ object: mesh, harmfulTo: 0 });
+                            hazards.push({ object: mesh, harmfulTo: 1 });
+                        } else {
+                            hazards.push({ object: mesh, harmfulTo: data.harmfulTo });
+                        }
+                        break;
+                    }
+                    case 'pushable': {
+                        mesh = new THREE.Mesh(new THREE.BoxGeometry(...data.size), pushableMat);
+                        const startPos = new THREE.Vector3(...data.pos);
+                        mesh.position.copy(startPos);
+                        scene.add(mesh);
+                        platforms.push(mesh);
+                        pushableObjects.push({ mesh, velocity: new THREE.Vector3(), isGrounded: false, mass: data.mass || 1.5, frameVelocity: new THREE.Vector3(), startPos: startPos.clone() });
+                        break;
+                    }
+                    case 'mechanism': {
+                        switch (data.kind) {
+                            case 'pressurePlate': {
+                                const link = data.linksTo;
+                                let linkedObject;
+                                let plateMat;
 
-            // Start platform
-            const startPlat = new THREE.Mesh(new THREE.BoxGeometry(10, 1, 6), platMat);
-            startPlat.position.set(0, 0, 0);
-            scene.add(startPlat);
-            platforms.push(startPlat);
+                                if (link.name) {
+                                    linkedObject = doors.find(d => d.name === link.name) || movingPlatforms.find(p => p.name === link.name);
+                                }
 
-            // Path for Player 1 (Fireboy)
-            const p1_plat1 = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 12), platMat);
-            p1_plat1.position.set(-7, 0, -9);
-            scene.add(p1_plat1);
-            platforms.push(p1_plat1);
+                                if (!linkedObject) {
+                                    const color = data.color ? new THREE.Color(data.color) : new THREE.Color(0x4a5568);
+                                    const linkedObjMat = new THREE.MeshStandardMaterial({ color });
+                                    plateMat = linkedObjMat; 
 
-            // Water hazards on Fireboy's path
-            const water1 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.2, 2), hazardBlueMat);
-            water1.position.set(-7, 1, -6);
-            scene.add(water1);
-            hazards.push({ object: water1, harmfulTo: 0 });
+                                    if (link.type === 'door') {
+                                        const linkMesh = new THREE.Mesh(new THREE.BoxGeometry(...link.size), linkedObjMat);
+                                        const startPos = new THREE.Vector3(...link.start);
+                                        const endPos = new THREE.Vector3(...link.end);
+                                        linkMesh.position.copy(startPos);
+                                        scene.add(linkMesh);
 
-            const water2 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.2, 2), hazardBlueMat);
-            water2.position.set(-7, 1, -12);
-            scene.add(water2);
-            hazards.push({ object: water2, harmfulTo: 0 });
+                                        linkedObject = { mesh: linkMesh, startPos, endPos, name: link.name, activePlates: 0 };
+                                        doors.push(linkedObject);
+                                        platforms.push(linkMesh); 
+                                    } else if (link.type === 'movingPlatform') {
+                                        const waypoints = link.path.map(p => new THREE.Vector3(...p));
+                                        const movingPlat = new THREE.Mesh(new THREE.BoxGeometry(...link.size), linkedObjMat);
+                                        movingPlat.position.copy(waypoints[0]); 
+                                        scene.add(movingPlat);
+                                        platforms.push(movingPlat); 
 
-            // Path for Player 2 (Watergirl)
-            const p2_plat1 = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 12), platMat);
-            p2_plat1.position.set(7, 0, -9);
-            scene.add(p2_plat1);
-            platforms.push(p2_plat1);
+                                        linkedObject = { mesh: movingPlat, waypoints, currentTargetIndex: 1, speed: link.speed || 0.02, name: link.name, activePlates: 0, velocity: new THREE.Vector3() };
+                                        movingPlatforms.push(linkedObject);
+                                    }
+                                } else if (linkedObject) {
+                                    plateMat = linkedObject.mesh.material;
+                                } else {
+                                    plateMat = pressurePlateMat;
+                                }
 
-            // Fire hazards on Watergirl's path
-            const fire1 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.2, 2), hazardRedMat);
-            fire1.position.set(7, 1, -6);
-            scene.add(fire1);
-            hazards.push({ object: fire1, harmfulTo: 1 });
+                                const plateMesh = new THREE.Mesh(new THREE.BoxGeometry(...data.size), plateMat);
+                                plateMesh.position.set(...data.pos);
+                                scene.add(plateMesh);
 
-            const fire2 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.2, 2), hazardRedMat);
-            fire2.position.set(7, 1, -12);
-            scene.add(fire2);
-            hazards.push({ object: fire2, harmfulTo: 1 });
+                                if (linkedObject) {
+                                    pressurePlates.push({ mesh: plateMesh, linkedObject: linkedObject, isPressed: false, timer: data.timer, countdown: data.timer });
+                                }
+                                break;
+                            }
+                            case 'lever': {
+                                const link = data.linksTo;
+                                if (link.type !== 'movingPlatform') break;
 
-            // Lever for Fireboy to open a door for Watergirl
-            const lever1Base = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1, 0.5), leverBaseMat);
-            lever1Base.position.set(-7, 1.5, -15);
-            scene.add(lever1Base);
-            const lever1Handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.2, 0.1), leverHandleMat);
-            lever1Handle.position.set(-7, 2.1, -15);
-            lever1Handle.geometry.translate(0, -0.5, 0);
-            lever1Handle.rotation.z = -Math.PI / 4;
-            scene.add(lever1Handle);
+                                const baseColor = data.color ? new THREE.Color(data.color) : new THREE.Color(0x4a5568);
+                                const currentLeverBaseMat = new THREE.MeshStandardMaterial({ color: baseColor });
+                                const currentLeverHandleMat = new THREE.MeshStandardMaterial({ color: baseColor.clone().offsetHSL(0, 0, 0.2) });
+                                const currentMovingPlatMat = new THREE.MeshStandardMaterial({ color: baseColor });
 
-            const door1Mesh = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 0.5), doorMat);
-            const door1Start = new THREE.Vector3(7, 1.5, -18);
-            const door1End = new THREE.Vector3(7, -1.5, -18);
-            door1Mesh.position.copy(door1Start);
-            scene.add(door1Mesh);
-            const door1Object = { mesh: door1Mesh, startPos: door1Start, endPos: door1End };
-            doors.push(door1Object);
-            platforms.push(door1Mesh);
+                                const leverBase = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1, 0.5), currentLeverBaseMat);
+                                leverBase.position.set(...data.pos);
+                                scene.add(leverBase);
 
-            levers.push({ mesh: lever1Base, handleMesh: lever1Handle, activated: false, linkedObject: { isActive: false, door: door1Object } });
+                                const leverHandle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.2, 0.1), currentLeverHandleMat);
+                                leverHandle.position.set(data.pos[0], data.pos[1] + 0.6, data.pos[2]);
+                                leverHandle.geometry.translate(0, -0.5, 0);
+                                leverHandle.rotation.z = -Math.PI / 4;
+                                scene.add(leverHandle);
 
-            // --- SECTION 2: THE VERTICAL CHALLENGE ---
+                                const waypoints = link.path.map(p => new THREE.Vector3(...p));
+                                const movingPlat = new THREE.Mesh(new THREE.BoxGeometry(...link.size), currentMovingPlatMat);
+                                movingPlat.position.copy(waypoints[0]);
+                                scene.add(movingPlat);
+                                platforms.push(movingPlat);
 
-            // Rejoining platform
-            const rejoinPlat = new THREE.Mesh(new THREE.BoxGeometry(14, 1, 6), platMat);
-            rejoinPlat.position.set(0, -1, -22);
-            scene.add(rejoinPlat);
-            platforms.push(rejoinPlat);
+                                const platformController = { mesh: movingPlat, waypoints, currentTargetIndex: 1, speed: link.speed || 0.02, isActive: false, velocity: new THREE.Vector3() };
+                                movingPlatforms.push(platformController);
+                                levers.push({ mesh: leverBase, handleMesh: leverHandle, activated: false, linkedObject: platformController });
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    case 'goal': {
+                        mesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3, 1.5), goalMats[data.kind]);
+                        mesh.position.set(...data.pos);
+                        scene.add(mesh);
+                        goals.push({ object: mesh, player: data.kind === 'fire' ? 0 : 1 });
+                        break;
+                    }
+                    case 'collectible': {
+                        const mat = gemMats[data.kind];
+                        const gem = new THREE.Mesh(gemGeo, mat);
+                        gem.position.set(...data.pos);
+                        scene.add(gem);
+                        collectibles.push({ mesh: gem, type: data.kind });
+                        if (data.kind === 'fire') totalRedCollectibles++;
+                        else if (data.kind === 'water') totalBlueCollectibles++;
+                        else totalNeutralCollectibles++;
+                        break;
+                    }
+                    case 'trampoline': {
+                        const mat = new THREE.MeshStandardMaterial({ color: 0x2ecc71, roughness: 0.4 });
+                        mesh = new THREE.Mesh(new THREE.BoxGeometry(...data.size), mat);
+                        mesh.position.set(...data.pos);
+                        scene.add(mesh);
+                        platforms.push(mesh);
+                        trampolines.push({ mesh, force: data.force || 0.65, squishTime: 0 });
+                        break;
+                    }
+                    case 'teleporter': {
+                        const color = data.color ? new THREE.Color(data.color) : new THREE.Color(0x3498db);
+                        const baseMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.2 });
+                        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.15, 16), baseMat);
+                        base.position.set(...data.pos);
+                        scene.add(base);
+                        
+                        const ringMat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.8, transparent: true, opacity: 0.8 });
+                        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.08, 8, 24), ringMat);
+                        ring.position.set(data.pos[0], data.pos[1] + 0.8, data.pos[2]);
+                        scene.add(ring);
 
-            // Vertical moving platform controlled by a dual pressure plate
-            const dualPlate1 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.2, 2), dualPlateMat);
-            dualPlate1.position.set(0, 0, -20);
-            scene.add(dualPlate1);
-
-            const movingPlat1 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.5, 3), movingPlatMat);
-            const mp1Waypoints = [new THREE.Vector3(0, 0, -25), new THREE.Vector3(0, 8, -25)];
-            movingPlat1.position.copy(mp1Waypoints[0]);
-            scene.add(movingPlat1);
-            platforms.push(movingPlat1);
-            const mp1Controller = { mesh: movingPlat1, waypoints: mp1Waypoints, currentTargetIndex: 1, speed: 0.03, isActive: false, velocity: new THREE.Vector3() };
-            movingPlatforms.push(mp1Controller);
-
-            dualPressurePlates.push({ mesh: dualPlate1, linkedDoor: { mesh: movingPlat1, startPos: mp1Waypoints[0], endPos: mp1Waypoints[1] }, isPressed: false, player1On: false, player2On: false });
-
-            // Upper platform
-            const upperPlat1 = new THREE.Mesh(new THREE.BoxGeometry(10, 1, 6), platMat);
-            upperPlat1.position.set(0, 8, -30);
-            scene.add(upperPlat1);
-            platforms.push(upperPlat1);
-
-            // Pushable block puzzle
-            const pushableCube1 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), pushableMat);
-            const cube1StartPos = new THREE.Vector3(4, 9.5, -30);
-            pushableCube1.position.copy(cube1StartPos);
-            scene.add(pushableCube1);
-            platforms.push(pushableCube1);
-            pushableObjects.push({ mesh: pushableCube1, velocity: new THREE.Vector3(), isGrounded: false, mass: 2.0, frameVelocity: new THREE.Vector3(), startPos: cube1StartPos.clone() });
-
-            const pressurePlate1 = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 2), pressurePlateMat);
-            pressurePlate1.position.set(-4, 9, -30);
-            scene.add(pressurePlate1);
-
-            const door2Mesh = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 4), doorMat);
-            const door2Start = new THREE.Vector3(0, 11, -33);
-            const door2End = new THREE.Vector3(0, 7, -33);
-            door2Mesh.position.copy(door2Start);
-            scene.add(door2Mesh);
-            const door2Object = { mesh: door2Mesh, startPos: door2Start, endPos: door2End };
-            doors.push(door2Object);
-            platforms.push(door2Mesh);
-
-            pressurePlates.push({ mesh: pressurePlate1, linkedDoor: door2Object, isPressed: false });
-
-
-            // --- SECTION 3: THE FINAL ASCENT ---
-
-            const finalPlat1 = new THREE.Mesh(new THREE.BoxGeometry(8, 1, 4), platMat);
-            finalPlat1.position.set(0, 6, -38);
-            scene.add(finalPlat1);
-            platforms.push(finalPlat1);
-
-            // Timed puzzle
-            const timedPressurePlate = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 2), pressurePlateMat);
-            timedPressurePlate.position.set(3, 7, -38);
-            scene.add(timedPressurePlate);
-
-            const timedDoorMesh = new THREE.Mesh(new THREE.BoxGeometry(4, 0.5, 4), movingPlatMat);
-            const timedDoorStart = new THREE.Vector3(-6, 6, -38);
-            const timedDoorEnd = new THREE.Vector3(-2, 6, -38);
-            timedDoorMesh.position.copy(timedDoorStart);
-            scene.add(timedDoorMesh);
-            const timedDoorObject = { mesh: timedDoorMesh, startPos: timedDoorStart, endPos: timedDoorEnd };
-            doors.push(timedDoorObject);
-            platforms.push(timedDoorMesh);
-
-            pressurePlates.push({ mesh: timedPressurePlate, linkedDoor: timedDoorObject, isPressed: false, timer: 5, countdown: 5 });
-
-            // Final goal platform
-            const goalPlat = new THREE.Mesh(new THREE.BoxGeometry(6, 1, 6), platMat);
-            goalPlat.position.set(-8, 6, -38);
-            scene.add(goalPlat);
-            platforms.push(goalPlat);
-
-            const fireDoor = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3, 1.5), fireDoorMat);
-            fireDoor.position.set(-9, 7.5, -38);
-            scene.add(fireDoor);
-            goals.push({ object: fireDoor, player: 0 });
-
-            const waterDoor = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3, 1.5), waterDoorMat);
-            waterDoor.position.set(-7, 7.5, -38);
-            scene.add(waterDoor);
-            goals.push({ object: waterDoor, player: 1 });
-
-            // --- COLLECTIBLES ---
-            const gemData = [
-                // Section 1
-                { pos: new THREE.Vector3(-7, 1.5, -3), type: 'fire' },
-                { pos: new THREE.Vector3(7, 1.5, -3), type: 'water' },
-                { pos: new THREE.Vector3(-7, 1.5, -9), type: 'neutral' },
-                { pos: new THREE.Vector3(7, 1.5, -9), type: 'neutral' },
-                // Section 2
-                { pos: new THREE.Vector3(0, 9.5, -25), type: 'fire' },
-                { pos: new THREE.Vector3(0, 9.5, -25), type: 'water' },
-                { pos: new THREE.Vector3(4, 10.5, -30), type: 'neutral' },
-                // Section 3
-                { pos: new THREE.Vector3(3, 8.5, -38), type: 'neutral' },
-                { pos: new THREE.Vector3(-8, 7.5, -36), type: 'fire' },
-                { pos: new THREE.Vector3(-8, 7.5, -40), type: 'water' },
-            ];
-
-            gemData.forEach(data => {
-                const mat = data.type === 'fire' ? redGemMat : (data.type === 'water' ? blueGemMat : neutralGemMat);
-                const gem = new THREE.Mesh(gemGeo, mat);
-                gem.position.copy(data.pos);
-                scene.add(gem);
-                collectibles.push({ mesh: gem, type: data.type });
-                if (data.type === 'fire') totalRedCollectibles++;
-                else if (data.type === 'water') totalBlueCollectibles++;
-                else totalNeutralCollectibles++;
+                        teleporters.push({
+                            mesh: base,
+                            ring: ring,
+                            targetPos: new THREE.Vector3(...data.targetPos),
+                            cooldown: 0,
+                            color: color
+                        });
+                        break;
+                    }
+                    case 'crumblingPlatform': {
+                        const mat = new THREE.MeshStandardMaterial({ 
+                            color: 0x5c5c5c, 
+                            emissive: 0x000000, 
+                            emissiveIntensity: 0.1,
+                            roughness: 0.9 
+                        });
+                        mesh = new THREE.Mesh(new THREE.BoxGeometry(...data.size), mat);
+                        mesh.position.set(...data.pos);
+                        scene.add(mesh);
+                        platforms.push(mesh);
+                        
+                        crumblingPlatforms.push({
+                            mesh: mesh,
+                            startPos: new THREE.Vector3(...data.pos),
+                            timer: 1.5,
+                            maxTime: 1.5,
+                            isSteppedOn: false,
+                            isCrumbled: false,
+                            respawnTimer: 0
+                        });
+                        break;
+                    }
+                    case 'speedBoost': {
+                        const mat = new THREE.MeshStandardMaterial({ color: 0xf1c40f, emissive: 0xf1c40f, emissiveIntensity: 0.6, metalness: 0.8, roughness: 0.2 });
+                        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), mat);
+                        gem.position.set(...data.pos);
+                        scene.add(gem);
+                        speedBoosts.push({ mesh: gem });
+                        break;
+                    }
+                }
             });
+        }
+
+        function buildTeamworkLevel() {
+            clearLevel();
+            buildLevelFromLayout(teamworkLevels[currentLevelIndex].layout);
         }
     
         function buildCompetitionLevel() {
             clearLevel();
-            const platMat = new THREE.MeshStandardMaterial({ color: 0x68d391 });
-            const hazardBlueMat = new THREE.MeshStandardMaterial({ color: 0x3182ce });
-            const hazardRedMat = new THREE.MeshStandardMaterial({ color: 0xe53e3e });
-            const fireDoorMat = new THREE.MeshStandardMaterial({ color: 0xff3300, emissive: 0xff3300, emissiveIntensity: 0.6, transparent: true, opacity: 0.6 });
-            const waterDoorMat = new THREE.MeshStandardMaterial({ color: 0x3366ff, emissive: 0x3366ff, emissiveIntensity: 0.6, transparent: true, opacity: 0.6 });
-            const levelData = [
-                { type: 'plat', size: [3, 1, 3], pos: [-6, 1, 0] }, { type: 'plat', size: [3, 1, 3], pos: [6, 1, 0] },
-                { type: 'plat', size: [2, 1, 6], pos: [-6, 3, -8] }, { type: 'plat', size: [2, 1, 6], pos: [6, 3, -8] },
-                { type: 'plat', size: [2, 1, 2], pos: [-3, 5, -15] }, { type: 'plat', size: [2, 1, 2], pos: [3, 5, -15] },
-                { type: 'plat', size: [8, 1, 3], pos: [0, 7, -20] },
-                { type: 'hazard', mat: hazardRedMat, size: [2, 0.5, 2], pos: [-6, 3.75, -6], player: 1 }, // Harmful to Watergirl
-                { type: 'hazard', mat: hazardBlueMat, size: [2, 0.5, 2], pos: [6, 3.75, -6], player: 0 }, // Harmful to Fireboy
-                { type: 'goal', mat: fireDoorMat, size: [1.5, 3, 1.5], pos: [-1.5, 8.5, -20], player: 0 }, // Fireboy's goal
-                { type: 'goal', mat: waterDoorMat, size: [1.5, 3, 1.5], pos: [1.5, 8.5, -20], player: 1 }  // Watergirl's goal
-            ];
-            levelData.forEach(data => {
-                const mat = data.mat || platMat;
-                const mesh = new THREE.Mesh(new THREE.BoxGeometry(...data.size), mat);
-                mesh.position.set(...data.pos);
-                scene.add(mesh);
-                if (data.type === 'plat') platforms.push(mesh);
-                else if (data.type === 'hazard') hazards.push({ object: mesh, harmfulTo: data.player });
-                else if (data.type === 'goal') goals.push({ object: mesh, player: data.player });
-            });
-
-            // NEW: Add collectibles for competition
-            const redGemMat = new THREE.MeshStandardMaterial({ color: 0xff5555, emissive: 0xff5555, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3 });
-            const blueGemMat = new THREE.MeshStandardMaterial({ color: 0x5599ff, emissive: 0x5599ff, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3 });
-            const neutralGemMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, emissive: 0xcccccc, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.1 });
-            const gemGeo = new THREE.OctahedronGeometry(0.3, 0);
-            const gemData = [
-                { pos: [-6, 2, -4], type: 'fire' }, { pos: [6, 2, -4], type: 'water' },
-                { pos: [-6, 4, -12], type: 'fire' }, { pos: [6, 4, -12], type: 'water' },
-            ];
-            gemData.forEach(data => {
-                const mat = data.type === 'fire' ? redGemMat : (data.type === 'water' ? blueGemMat : neutralGemMat);
-                const gem = new THREE.Mesh(gemGeo, mat);
-                gem.position.set(...data.pos);
-                scene.add(gem);
-                collectibles.push({ mesh: gem, type: data.type });
-                if (data.type === 'fire') {
-                    totalRedCollectibles++;
-                } else if (data.type === 'water') {
-                    totalBlueCollectibles++;
-                } else {
-                    totalNeutralCollectibles++;
-                }
-            });
+            buildLevelFromLayout(competitionLevels[currentLevelIndex].layout);
         }
     
         function getPlayerBounds(player) {
@@ -931,7 +1531,6 @@
         }
     
         function getObjectBounds(object) {
-            if (object === floor) return { minX: -60, maxX: 60, minY: -0.1, maxY: 0.1, minZ: -60, maxZ: 60 };
             const box = new THREE.Box3().setFromObject(object);
             return {
                 minX: box.min.x, maxX: box.max.x,
@@ -946,6 +1545,8 @@
                    bounds1.minZ < bounds2.maxZ && bounds1.maxZ > bounds2.minZ;
         }
 
+        // MODIFIED: This function now only updates the state of plates and increments/decrements a counter on the linked door.
+        // The actual door movement is handled in the new updateDoors() function.
         function updatePressurePlates() {
             const delta = 1 / 60; // Assuming 60 FPS
             pressurePlates.forEach(plate => {
@@ -965,37 +1566,54 @@
                     }
                 }
 
-                const door = plate.linkedDoor;
+                const linkedObj = plate.linkedObject;
+                const wasPressed = plate.isPressed;
+
                 if (isObjectOnPlate) {
-                    if (!plate.isPressed) {
-                        plate.isPressed = true;
-                        if (plate.timer) plate.countdown = plate.timer;
-                        const index = platforms.indexOf(door.mesh);
-                        if (index > -1) {
-                            platforms.splice(index, 1);
-                        }
-                    }
+                    plate.isPressed = true;
+                    if (plate.timer) plate.countdown = plate.timer;
                 } else {
-                    if (plate.isPressed) {
-                        if (plate.timer) {
+                    if (plate.timer) {
+                        if (plate.countdown > 0) {
                             plate.countdown -= delta;
-                            if (plate.countdown <= 0) {
-                                plate.isPressed = false;
-                                if (!platforms.includes(door.mesh)) {
-                                    platforms.push(door.mesh);
-                                }
-                            }
-                        } else {
-                            plate.isPressed = false;
-                            if (!platforms.includes(door.mesh)) {
-                                platforms.push(door.mesh);
-                            }
                         }
+                        if (plate.countdown <= 0) {
+                            plate.isPressed = false;
+                        }
+                    } else {
+                        plate.isPressed = false;
                     }
                 }
 
-                const target = plate.isPressed ? door.endPos : door.startPos;
+                // If the plate's state has changed, update the linked object's active counter.
+                if (plate.isPressed && !wasPressed) {
+                    linkedObj.activePlates++;
+                } else if (!plate.isPressed && wasPressed) {
+                    linkedObj.activePlates--;
+                }
+            });
+        }
+
+        // NEW: This function handles moving all doors based on their 'activePlates' count.
+        function updateDoors() {
+            doors.forEach(door => {
+                // A door is "active" (open) if at least one linked plate is pressed.
+                const isActive = door.activePlates > 0;
+                const target = isActive ? door.endPos : door.startPos;
                 door.mesh.position.lerp(target, 0.05);
+
+                // Manage collision state. The door is collidable only when it's closed (not active).
+                const isCollidable = !isActive;
+                const isCurrentlyInPlatforms = platforms.includes(door.mesh);
+
+                if (isCollidable && !isCurrentlyInPlatforms) {
+                    platforms.push(door.mesh);
+                } else if (!isCollidable && isCurrentlyInPlatforms) {
+                    const index = platforms.indexOf(door.mesh);
+                    if (index > -1) {
+                        platforms.splice(index, 1);
+                    }
+                }
             });
         }
 
@@ -1079,7 +1697,7 @@
 
                 objBounds = getObjectBounds(obj.mesh);
                 for (const platform of platforms) {
-                    if (platform === floor || platform === obj.mesh) continue; // Don't collide with self or floor
+                    if (platform === obj.mesh) continue; // Don't collide with self
                     const platformBounds = getObjectBounds(platform);
                     if (checkCollision(objBounds, platformBounds) && objBounds.minY < platformBounds.maxY) {
                         // A simple bounce-back effect
@@ -1099,45 +1717,36 @@
         function updateInteractiveObjects() {
             movingPlatforms.forEach(p => {
                 const oldPos = p.mesh.position.clone();
+                
+                // A platform is active if its lever is on, OR if it's linked to a pressure plate that is being pressed.
+                const isPlateActivated = p.activePlates !== undefined && p.activePlates > 0;
+                const isActive = p.isActive || isPlateActivated;
+
                 let target;
 
-                if (p.isActive) {
+                if (isActive) {
+                    // For a simple 2-point path (like from a pressure plate), the target is always the end.
+                    // For a multi-point path (like from a lever), it traverses the waypoints.
                     if (p.currentTargetIndex >= p.waypoints.length) {
-                        p.currentTargetIndex = p.waypoints.length - 1;
+                        p.currentTargetIndex = p.waypoints.length - 1; // Stay at the final waypoint
                     }
                     target = p.waypoints[p.currentTargetIndex];
                     if (p.mesh.position.distanceTo(target) < 0.05) {
+                        // If it reaches the target, advance to the next one (for multi-point paths)
                         if (p.currentTargetIndex < p.waypoints.length - 1) {
                             p.currentTargetIndex++;
                         }
                     }
                 } else {
+                    // Inactive: return to the start.
                     target = p.waypoints[0];
+                    // When it reaches the start, reset the target index for the next activation.
                     if (p.mesh.position.distanceTo(target) < 0.05) {
                         p.currentTargetIndex = 1;
                     }
                 }
-                p.mesh.position.lerp(target, p.speed);
+                p.mesh.position.lerp(target, p.speed || 0.02);
                 p.velocity.subVectors(p.mesh.position, oldPos);
-            });
-
-            levers.forEach(lever => {
-                if (lever.linkedObject && lever.linkedObject.door) {
-                    const door = lever.linkedObject.door;
-                    const target = lever.activated ? door.endPos : door.startPos;
-                    door.mesh.position.lerp(target, 0.05);
-
-                    if (lever.activated) {
-                        const index = platforms.indexOf(door.mesh);
-                        if (index > -1) {
-                            platforms.splice(index, 1);
-                        }
-                    } else {
-                        if (!platforms.includes(door.mesh)) {
-                           platforms.push(door.mesh);
-                        }
-                    }
-                }
             });
 
             pushers.forEach(pusher => {
@@ -1150,13 +1759,38 @@
                 pusher.mesh.position.add(moveDirection.multiplyScalar(pusher.speed));
                 pusher.velocity.subVectors(pusher.mesh.position, oldPos);
             });
+
+            // Update trampolines squish scale recovery
+            trampolines.forEach(t => {
+                if (t.squishTime > 0) {
+                    t.squishTime--;
+                    t.mesh.scale.y = THREE.MathUtils.lerp(t.mesh.scale.y, 1.0, 0.15);
+                    t.mesh.scale.x = THREE.MathUtils.lerp(t.mesh.scale.x, 1.0, 0.15);
+                    t.mesh.scale.z = THREE.MathUtils.lerp(t.mesh.scale.z, 1.0, 0.15);
+                }
+            });
         }
 
         function updatePlayer(playerData, playerIndex) {
             const player = playerData.object;
             const controls = playerData.controls;
+
+            // Move player with platform they were on last frame. This must happen before gravity and collision checks for this frame.
+            if (playerData.isGrounded && playerData.groundedOn) {
+                const movingPlatform = movingPlatforms.find(p => p.mesh === playerData.groundedOn);
+                if (movingPlatform) {
+                    player.position.add(movingPlatform.velocity);
+                }
+                const pushableObject = pushableObjects.find(p => p.mesh === playerData.groundedOn);
+                if (pushableObject) {
+                    player.position.add(pushableObject.frameVelocity);
+                }
+            }
+
             if (keys[controls.left]) player.rotation.y += playerRotationSpeed;
             if (keys[controls.right]) player.rotation.y -= playerRotationSpeed;
+
+            let groundNormal = null;
 
             // --- Animation Logic ---
             const animParts = player.userData.anim;
@@ -1177,152 +1811,177 @@
             const isMoving = (keys[controls.forward] || keys[controls.back]) && playerData.isGrounded;
 
             if (playerData.isGrounded) {
-                // On the ground: either walking or returning to idle
                 if (isMoving) {
-                    // Walking animation
-                    playerData.walkPhase += 0.2; // Animation speed
+                    playerData.walkPhase += 0.2; 
                     const walkCycle = Math.sin(playerData.walkPhase);
-                    const bobble = Math.abs(walkCycle) * 0.05; // Body bob
-                    animParts.body.position.y = 0.8 + bobble;
-                    animParts.headGroup.position.y = 1.5 + bobble;
+                    const bobble = Math.abs(walkCycle) * 0.05; 
+                    animParts.body.position.y = 0.75 + bobble;
+                    animParts.headGroup.position.y = 1.35 + bobble;
                     animParts.armL.rotation.x = walkCycle * 0.8;
                     animParts.armR.rotation.x = -walkCycle * 0.8;
                     animParts.legL.rotation.x = -walkCycle * 1.0;
                     animParts.legR.rotation.x = walkCycle * 1.0;
                 } else {
-                    // Idle animation (smoothly return to base pose from walking or jumping)
                     playerData.walkPhase = 0;
-                    animParts.body.position.y = THREE.MathUtils.lerp(animParts.body.position.y, 0.8, 0.1);
-                    animParts.headGroup.position.y = THREE.MathUtils.lerp(animParts.headGroup.position.y, 1.5, 0.1);
+                    animParts.body.position.y = THREE.MathUtils.lerp(animParts.body.position.y, 0.75, 0.1);
+                    animParts.headGroup.position.y = THREE.MathUtils.lerp(animParts.headGroup.position.y, 1.35, 0.1);
                     animParts.armL.rotation.x = THREE.MathUtils.lerp(animParts.armL.rotation.x, 0, 0.1);
                     animParts.armR.rotation.x = THREE.MathUtils.lerp(animParts.armR.rotation.x, 0, 0.1);
                     animParts.legL.rotation.x = THREE.MathUtils.lerp(animParts.legL.rotation.x, 0, 0.1);
                     animParts.legR.rotation.x = THREE.MathUtils.lerp(animParts.legR.rotation.x, 0, 0.1);
                 }
             } else {
-                // In the air: jump/fall animation
                 playerData.walkPhase = 0;
-                animParts.body.position.y = THREE.MathUtils.lerp(animParts.body.position.y, 0.7, 0.1);
-                animParts.headGroup.position.y = THREE.MathUtils.lerp(animParts.headGroup.position.y, 1.4, 0.1);
+                animParts.body.position.y = THREE.MathUtils.lerp(animParts.body.position.y, 0.65, 0.1);
+                animParts.headGroup.position.y = THREE.MathUtils.lerp(animParts.headGroup.position.y, 1.25, 0.1);
                 animParts.armL.rotation.x = THREE.MathUtils.lerp(animParts.armL.rotation.x, -0.5, 0.1);
                 animParts.armR.rotation.x = THREE.MathUtils.lerp(animParts.armR.rotation.x, -0.5, 0.1);
                 animParts.legL.rotation.x = THREE.MathUtils.lerp(animParts.legL.rotation.x, 0.8, 0.1);
                 animParts.legR.rotation.x = THREE.MathUtils.lerp(animParts.legR.rotation.x, 0.8, 0.1);
             }
 
+            // Speed Boost Handling
+            let currentSpeed = playerSpeed;
+            if (playerData.speedBoostTimer && playerData.speedBoostTimer > 0) {
+                playerData.speedBoostTimer -= 1 / 60;
+                currentSpeed *= 1.7;
+                if (Math.random() < 0.4) {
+                    spawnParticle(player.position.clone().add(new THREE.Vector3(0, 0.4, 0)), 0xf1c40f, 0.3);
+                }
+            }
+
+            // --- Vertical Movement & Collision (Gravity, Jumping, Ground Check) ---
+            if (keys[controls.jump] && playerData.isGrounded) {
+                playerData.isGrounded = false;
+                playerData.velocityY = jumpHeight;
+                if (playerIndex === 0) jumpFbSound.play();
+                else jumpWgSound.play();
+            }
+
+            playerData.velocityY += gravity;
+            playerData.groundedOn = null;
+            playerData.isGrounded = false;
+
+            // Continuous Collision Detection
+            const fallDistance = Math.abs(playerData.velocityY);
+            const rayOrigin = player.position.clone().add(new THREE.Vector3(0, 0.1, 0)); 
+            const groundRaycaster = new THREE.Raycaster(rayOrigin, new THREE.Vector3(0, -1, 0), 0, fallDistance + 0.2);
+            const groundIntersects = groundRaycaster.intersectObjects(platforms, false);
+
+            if (playerData.velocityY <= 0 && groundIntersects.length > 0) {
+                const ground = groundIntersects[0];
+                
+                // Check if platform is a trampoline
+                const trampoline = trampolines.find(t => t.mesh === ground.object);
+                if (trampoline) {
+                    playerData.velocityY = trampoline.force;
+                    playerData.isGrounded = false;
+                    
+                    // Squash & stretch animation triggers
+                    trampoline.mesh.scale.set(1.2, 0.2, 1.2);
+                    trampoline.squishTime = 10;
+                    
+                    triggerSpawnBurst(trampoline.mesh.position, playerData.type);
+                } else {
+                    player.position.y = ground.point.y; 
+                    playerData.velocityY = 0;
+                    playerData.isGrounded = true;
+                    playerData.groundedOn = ground.object;
+                    groundNormal = ground.face.normal.clone().transformDirection(ground.object.matrixWorld);
+                }
+            } else {
+                player.position.y += playerData.velocityY;
+                playerData.isGrounded = false;
+            }
+
+            // --- Horizontal Movement & Collision ---
             const moveDirection = new THREE.Vector3();
             if (keys[controls.forward]) moveDirection.z = -1;
             if (keys[controls.back]) moveDirection.z = 1;
-            moveDirection.applyQuaternion(player.quaternion).multiplyScalar(playerSpeed);
-            const originalX = player.position.x;
-            const originalZ = player.position.z;
-            player.position.x += moveDirection.x;
-            player.position.z += moveDirection.z;
+            moveDirection.applyQuaternion(player.quaternion).multiplyScalar(currentSpeed);
 
-            // --- Horizontal Collision and Pushing Logic ---
-            let playerBounds = getPlayerBounds(player);
-            let collisionOccurred = false;
-
-            // 1. Check for collisions with pushable objects
-            for (const pushable of pushableObjects) {
-                if (checkCollision(playerBounds, getObjectBounds(pushable.mesh))) {
-                    const pushDirection = new THREE.Vector3().subVectors(pushable.mesh.position, player.position);
-                    pushDirection.y = 0;
-                    pushDirection.normalize();
-                    const basePushStrength = 0.05;
-                    const effectivePushStrength = basePushStrength / (pushable.mass || 1);
-                    pushable.velocity.add(pushDirection.multiplyScalar(effectivePushStrength));
-                    // Player is stopped by the object they are pushing
-                    player.position.set(originalX, player.position.y, originalZ);
-                    collisionOccurred = true;
-                    break; 
-                }
+            if (playerData.isGrounded && groundNormal) {
+                moveDirection.projectOnPlane(groundNormal);
             }
 
-            // 2. If no pushable was hit, check for static walls
-            if (!collisionOccurred) {
-                for (const platform of platforms) {
-                    const isPushable = pushableObjects.some(p => p.mesh === platform);
-                    if (platform === floor || isPushable) continue; // Ignore floor and objects we already handled
-                    const platformBounds = getObjectBounds(platform);
-                    if (checkCollision(playerBounds, platformBounds) && playerBounds.minY < platformBounds.maxY + 0.1) {
-                        player.position.set(originalX, player.position.y, originalZ);
-                        break;
+            if (moveDirection.lengthSq() > 0) { 
+                const playerRadius = 0.45; 
+                const rayDirection = moveDirection.clone().normalize();
+                const rayOrigins = [
+                    player.position.clone().add(new THREE.Vector3(0, 0.3, 0)), 
+                    player.position.clone().add(new THREE.Vector3(0, 1.0, 0)), 
+                    player.position.clone().add(new THREE.Vector3(0, 1.5, 0))  
+                ];
+
+                let closestHit = null;
+
+                for (const origin of rayOrigins) {
+                    const horizontalRaycaster = new THREE.Raycaster(origin, rayDirection, 0, playerRadius + currentSpeed);
+                    const intersects = horizontalRaycaster.intersectObjects(platforms, false);
+
+                    if (intersects.length > 0) {
+                        if (!closestHit || intersects[0].distance < closestHit.distance) {
+                            closestHit = intersects[0];
+                        }
                     }
                 }
-            }
 
-            if (keys[controls.jump] && playerIndex === 0 && playerData.isGrounded) {
-                playerData.isGrounded = false;
-                playerData.velocityY = jumpHeight;
-                jumpFbSound.play();
-            }
-            if (keys[controls.jump] && playerIndex === 1 && playerData.isGrounded) {
-                playerData.isGrounded = false;
-                playerData.velocityY = jumpHeight;
-                jumpWgSound.play();
-            }
-            playerData.velocityY += gravity;
-            player.position.y += playerData.velocityY;
-            playerData.groundedOn = null; // Reset before checking
-            playerData.isGrounded = false;
-            let newPlayerBounds = getPlayerBounds(player);
-            for (const platform of platforms) {
-                const platformBounds = getObjectBounds(platform);
-                if (checkCollision(newPlayerBounds, platformBounds)) {
-                    if (playerData.velocityY <= 0) {
-                        playerData.groundedOn = platform; // Store which platform we're on
-                        player.position.y = platformBounds.maxY;
-                        playerData.velocityY = 0;
-                        playerData.isGrounded = true;
+                if (closestHit) {
+                    const pushable = pushableObjects.find(p => p.mesh === closestHit.object);
+                    if (pushable) {
+                        const pushDir = new THREE.Vector3().subVectors(pushable.mesh.position, player.position).setY(0).normalize();
+                        const pushStrength = 0.05 / (pushable.mass || 1);
+                        pushable.velocity.add(pushDir.multiplyScalar(pushStrength));
+                        moveDirection.set(0, 0, 0);
                     } else {
-                        player.position.y = platformBounds.minY - 1.8;
-                        playerData.velocityY = 0;
+                        const wallNormal = closestHit.face.normal.clone().transformDirection(closestHit.object.matrixWorld);
+                        wallNormal.y = 0; 
+                        moveDirection.projectOnPlane(wallNormal);
                     }
-                    break;
                 }
+            }
+
+            player.position.add(moveDirection);
+
+            // Head collision
+            const headRaycaster = new THREE.Raycaster(
+                player.position.clone().add(new THREE.Vector3(0, 1.7, 0)), 
+                new THREE.Vector3(0, 1, 0)
+            );
+            const headIntersects = headRaycaster.intersectObjects(platforms, false);
+            if (headIntersects.length > 0 && headIntersects[0].distance < 0.2) {
+                player.position.y = headIntersects[0].point.y - 1.8;
+                if (playerData.velocityY > 0) playerData.velocityY = 0;
             }
             if (player.position.y < -20) {
                 player.position.copy(playerData.spawnPoint);
                 playerData.velocityY = 0;
                 playerData.isGrounded = true;
+                triggerSpawnBurst(playerData.spawnPoint, playerData.type);
             }
 
-            // NEW: Stick to moving platform
-            if (playerData.isGrounded && playerData.groundedOn) {
-                const movingPlatform = movingPlatforms.find(p => p.mesh === playerData.groundedOn);
-                if (movingPlatform) {
-                    player.position.add(movingPlatform.velocity);
-                }
-                const pushableObject = pushableObjects.find(p => p.mesh === playerData.groundedOn);
-                if (pushableObject) {
-                    // Move player with the pushable object
-                    player.position.add(pushableObject.frameVelocity);
-                }
-            }
-
-            // NEW: Pusher collision
+            // Pusher collision
             for (const pusher of pushers) {
                 if (checkCollision(getPlayerBounds(player), getObjectBounds(pusher.mesh))) {
                     player.position.add(pusher.velocity);
                 }
             }
 
-            // MODIFIED: Hazard check now runs for both modes
+            // Hazard check
             for (const hazard of hazards) {
                 if (hazard.harmfulTo === playerIndex && checkCollision(getPlayerBounds(player), getObjectBounds(hazard.object))) {
                     player.position.copy(playerData.spawnPoint);
                     playerData.velocityY = 0;
                     playerData.isGrounded = true;
+                    triggerSpawnBurst(playerData.spawnPoint, playerData.type);
                 }
             }
 
-            // NEW: Collectible collision check
+            // Collectible collision check
             const playerBoundsForCollect = getPlayerBounds(player);
             for (let i = collectibles.length - 1; i >= 0; i--) {
                 const gemData = collectibles[i];
                 const gem = gemData.mesh;
-                // A player can collect their own color OR a neutral gem
                 const canCollect = (playerData.type === gemData.type) || (gemData.type === 'neutral');
 
                 if (canCollect && checkCollision(playerBoundsForCollect, getObjectBounds(gem))) {
@@ -1332,14 +1991,34 @@
                         redCollectedCount++;
                     } else if (gemData.type === 'water') {
                         blueCollectedCount++;
-                    } else { // Neutral gem
+                    } else { 
                         neutralCollectedCount++;
                     }
                     updateGemUI();
+                    triggerGemBurst(gem.position, gemData.type);
                     if (collectSound.isPlaying) collectSound.stop();
                     collectSound.play();
                 }
             }
+
+            // Teleporters Check
+            teleporters.forEach(t => {
+                if (t.cooldown <= 0) {
+                    const dist = player.position.distanceTo(t.mesh.position);
+                    if (dist < 1.0) {
+                        triggerSpawnBurst(player.position, playerData.type);
+                        player.position.copy(t.targetPos);
+                        triggerSpawnBurst(t.targetPos, playerData.type);
+                        
+                        t.cooldown = 2.0;
+                        const destPortal = teleporters.find(tp => tp.mesh.position.distanceTo(t.targetPos) < 1.5);
+                        if (destPortal) {
+                            destPortal.cooldown = 2.0;
+                        }
+                    }
+                }
+            });
+
             // Competition-specific goal check
             if (gameMode === 'competition') {
                 for (const goal of goals) {
@@ -1365,13 +2044,12 @@
                 if (checkpoint.activated) continue;
                 const door1Bounds = getObjectBounds(checkpoint.pair[0]);
                 const door2Bounds = getObjectBounds(checkpoint.pair[1]);
-                // For teamwork checkpoints, player 1 (Fireboy) must be on the red door, player 2 (Watergirl) on the blue
                 if (checkCollision(player1Bounds, door1Bounds) && checkCollision(player2Bounds, door2Bounds)) {
                     checkpoint.activated = true;
                     const spawnPoint = checkpoint.spawnPoint;
                     players[0].spawnPoint.copy(spawnPoint);
                     players[1].spawnPoint.copy(spawnPoint);
-                    highestLevelUnlocked = Math.max(highestLevelUnlocked, 1);
+                    highestLevelUnlocked = Math.max(highestLevelUnlocked, currentLevelIndex + 1);
                     checkpoint.pair[0].material.color.set(0x68d391);
                     checkpoint.pair[1].material.color.set(0x68d391);
                     saveProgress();
@@ -1379,7 +2057,6 @@
             }
         }
         
-        // NEW: Function to check for the teamwork win condition
         function checkTeamworkWin() {
             const allGemsCollected = redCollectedCount >= totalRedCollectibles &&
                                      blueCollectedCount >= totalBlueCollectibles &&
@@ -1399,12 +2076,11 @@
 
             if (fireboyAtGoal && watergirlAtGoal) {
                 raceFinished = true;
-                // Make doors solid green to show completion
                 fireboyGoal.material.color.set(0x28a745);
                 fireboyGoal.material.emissive.set(0x28a745);
                 watergirlGoal.material.color.set(0x28a745);
                 watergirlGoal.material.emissive.set(0x28a745);
-                endGame(); // No specific winner in teamwork
+                endGame(); 
             }
         }
 
@@ -1413,11 +2089,235 @@
 
             const neutralGemText = totalNeutralCollectibles > 0 ? `<br>Neutral: <span style="color: #cccccc;">${neutralCollectedCount} / ${totalNeutralCollectibles}</span>` : '';
 
-            // Fireboy's UI (Player 1) - always shows red gem progress
             player1GemUI.innerHTML = `Gems: <span style="color: #ff5555;">${redCollectedCount} / ${totalRedCollectibles}</span>` + neutralGemText;
-            
-            // Watergirl's UI (Player 2) - always shows blue gem progress
             player2GemUI.innerHTML = `Gems: <span style="color: #5599ff;">${blueCollectedCount} / ${totalBlueCollectibles}</span>` + neutralGemText;
+        }
+
+        // New game mechanics update loops
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.mesh.position.add(p.velocity);
+                p.velocity.y -= 0.002; 
+                p.life -= p.decay;
+                p.mesh.material.opacity = p.life;
+                p.mesh.scale.setScalar(p.life);
+                if (p.life <= 0) {
+                    scene.remove(p.mesh);
+                    p.mesh.geometry.dispose();
+                    p.mesh.material.dispose();
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        function updatePlayerSteam() {
+            const dist = players[0].object.position.distanceTo(players[1].object.position);
+            if (dist < 2.5) {
+                const midPos = new THREE.Vector3().addVectors(players[0].object.position, players[1].object.position).multiplyScalar(0.5);
+                midPos.y += 0.8; 
+                if (Math.random() < 0.25) {
+                    const pGeo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+                    const pMat = new THREE.MeshBasicMaterial({ color: 0xdddddd, transparent: true, opacity: 0.5 });
+                    const pMesh = new THREE.Mesh(pGeo, pMat);
+                    pMesh.position.copy(midPos).add(new THREE.Vector3(
+                        (Math.random() - 0.5) * 0.4,
+                        (Math.random() - 0.5) * 0.4,
+                        (Math.random() - 0.5) * 0.4
+                    ));
+                    scene.add(pMesh);
+                    particles.push({
+                        mesh: pMesh,
+                        velocity: new THREE.Vector3((Math.random() - 0.5) * 0.02, Math.random() * 0.03 + 0.02, (Math.random() - 0.5) * 0.02),
+                        life: 0.8,
+                        decay: 0.015 + Math.random() * 0.01
+                    });
+                }
+            }
+        }
+
+        function updateTeleporters() {
+            teleporters.forEach(t => {
+                t.ring.rotation.y += 0.05;
+                t.ring.rotation.x += 0.01;
+                if (t.cooldown > 0) {
+                    t.cooldown -= 1 / 60;
+                    t.ring.material.opacity = 0.3;
+                } else {
+                    t.ring.material.opacity = 0.8;
+                }
+            });
+        }
+
+        function updateSpeedBoosts() {
+            for (let i = speedBoosts.length - 1; i >= 0; i--) {
+                const sb = speedBoosts[i];
+                sb.mesh.rotation.y += 0.03;
+                sb.mesh.rotation.x += 0.01;
+                
+                for (let pIdx = 0; pIdx < players.length; pIdx++) {
+                    const p = players[pIdx];
+                    if (checkCollision(getPlayerBounds(p.object), getObjectBounds(sb.mesh))) {
+                        p.speedBoostTimer = 5.0; 
+                        scene.remove(sb.mesh);
+                        sb.mesh.geometry.dispose();
+                        sb.mesh.material.dispose();
+                        speedBoosts.splice(i, 1);
+                        triggerGemBurst(sb.mesh.position, 'fire'); // yellow sparks
+                        if (collectSound.isPlaying) collectSound.stop();
+                        collectSound.play();
+                        break;
+                    }
+                }
+            }
+        }
+
+        function updateCrumblingPlatforms() {
+            const delta = 1 / 60;
+            crumblingPlatforms.forEach(cp => {
+                if (cp.isCrumbled) {
+                    cp.respawnTimer -= delta;
+                    if (cp.respawnTimer <= 0) {
+                        cp.isCrumbled = false;
+                        cp.isSteppedOn = false;
+                        cp.timer = cp.maxTime;
+                        cp.mesh.position.copy(cp.startPos);
+                        cp.mesh.scale.set(1, 1, 1);
+                        cp.mesh.visible = true;
+                        cp.mesh.material.emissiveIntensity = 0.1;
+                        cp.mesh.material.emissive.setHex(0x000000);
+                        if (!platforms.includes(cp.mesh)) {
+                            platforms.push(cp.mesh);
+                        }
+                        triggerSpawnBurst(cp.mesh.position, 'neutral');
+                    }
+                } else {
+                    let stepped = false;
+                    players.forEach(p => {
+                        if (p.groundedOn === cp.mesh) {
+                            stepped = true;
+                        }
+                    });
+                    
+                    if (stepped) {
+                        cp.isSteppedOn = true;
+                        cp.timer -= delta;
+                        
+                        const ratio = cp.timer / cp.maxTime;
+                        const shakeAmt = 0.04 * (1 - ratio);
+                        cp.mesh.position.x = cp.startPos.x + (Math.random() - 0.5) * shakeAmt;
+                        cp.mesh.position.z = cp.startPos.z + (Math.random() - 0.5) * shakeAmt;
+                        
+                        cp.mesh.material.emissive.setHex(0xe74c3c);
+                        cp.mesh.material.emissiveIntensity = (1 - ratio) * 2;
+                        
+                        if (cp.timer <= 0) {
+                            cp.isCrumbled = true;
+                            cp.respawnTimer = 4.0;
+                            cp.mesh.visible = false;
+                            
+                            const idx = platforms.indexOf(cp.mesh);
+                            if (idx > -1) {
+                                platforms.splice(idx, 1);
+                            }
+                            triggerGemBurst(cp.mesh.position, 'neutral');
+                        }
+                    } else {
+                        if (cp.isSteppedOn) {
+                            cp.timer = THREE.MathUtils.lerp(cp.timer, cp.maxTime, 0.05);
+                            cp.mesh.position.lerp(cp.startPos, 0.1);
+                            cp.mesh.material.emissiveIntensity = THREE.MathUtils.lerp(cp.mesh.material.emissiveIntensity, 0.1, 0.05);
+                            if (Math.abs(cp.timer - cp.maxTime) < 0.01) {
+                                cp.isSteppedOn = false;
+                                cp.mesh.material.emissive.setHex(0x000000);
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Star particles for gem collection
+        function triggerGemBurst(pos, type) {
+            let color = 0xffffff;
+            if (type === 'fire') color = 0xff5555;
+            else if (type === 'water') color = 0x5599ff;
+            else if (type === 'neutral') color = 0x888888;
+            for (let i = 0; i < 15; i++) {
+                spawnParticle(pos, color, 1.2);
+            }
+        }
+
+        function triggerSpawnBurst(pos, type) {
+            let color = (type === 'fire') ? 0xff3300 : ((type === 'water') ? 0x3366ff : 0xf1c40f);
+            for (let i = 0; i < 20; i++) {
+                const angle = (i / 20) * Math.PI * 2;
+                const radius = 0.4;
+                const pPos = pos.clone().add(new THREE.Vector3(Math.cos(angle) * radius, 0.2, Math.sin(angle) * radius));
+                spawnParticle(pPos, color, 0.5);
+                if (particles.length > 0) {
+                    particles[particles.length - 1].velocity.set(
+                        Math.cos(angle) * 0.03,
+                        Math.random() * 0.08 + 0.04,
+                        Math.sin(angle) * 0.03
+                    );
+                }
+            }
+        }
+
+        function spawnParticle(pos, color, speedScale = 1) {
+            const geo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+            const mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.9 });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.copy(pos);
+            scene.add(mesh);
+            particles.push({
+                mesh: mesh,
+                velocity: new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.08 * speedScale,
+                    (Math.random() * 0.1 + 0.04) * speedScale,
+                    (Math.random() - 0.5) * 0.08 * speedScale
+                ),
+                life: 1.0,
+                decay: 0.02 + Math.random() * 0.02
+            });
+        }
+
+        function showLevelSelect(mode) {
+            gameMode = mode;
+            const grid = document.getElementById('level-grid');
+            grid.innerHTML = '';
+            
+            const title = document.getElementById('level-select-title');
+            title.textContent = mode === 'teamwork' ? 'Survival Levels' : '1 vs 1 Levels';
+
+            const levels = mode === 'teamwork' ? teamworkLevels : competitionLevels;
+            
+            // Adjust grid layout depending on number of items
+            grid.style.gridTemplateColumns = levels.length > 2 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)';
+
+            levels.forEach((lvl, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'level-card-button';
+                
+                let isLocked = false;
+                if (mode === 'teamwork' && idx > highestLevelUnlocked) {
+                    isLocked = true;
+                }
+
+                if (isLocked) {
+                    btn.innerHTML = `<span style="font-size: 0.7rem; color: #6b7280;">LEVEL ${idx + 1}</span><br><br><span style="color: #4b5563;">[LOCKED]</span>`;
+                    btn.disabled = true;
+                } else {
+                    btn.innerHTML = `<span style="font-size: 0.7rem; color: #f59e0b;">LEVEL ${idx + 1}</span><br><br><span style="font-size: 0.8rem; color: #fff;">${lvl.name}</span>`;
+                    btn.addEventListener('click', () => {
+                        currentLevelIndex = idx;
+                        startGame(mode, false);
+                    });
+                }
+                grid.appendChild(btn);
+            });
+            showScreen('level-select-menu');
         }
 
         function endGame(winnerIndex) {
@@ -1437,10 +2337,24 @@
                 winnerText.textContent = `${players[winnerIndex].name} Wins!`;
                 winnerSubtext.textContent = `First to the finish line!`;
                 raceAgainButton.textContent = "Race Again";
+                nextLevelButton.classList.add('hidden');
             } else {
                 winnerText.textContent = `Level Complete!`;
                 winnerSubtext.textContent = `You reached the goal together!`;
-                raceAgainButton.textContent = "Play Again"; // Or "Next Level" in the future
+                if (currentLevelIndex < teamworkLevels.length - 1) {
+                    raceAgainButton.textContent = "Replay Level";
+                    nextLevelButton.classList.remove('hidden');
+                    nextLevelButton.textContent = "Next Level";
+                    
+                    // Unlock next level progress
+                    highestLevelUnlocked = Math.max(highestLevelUnlocked, currentLevelIndex + 1);
+                    saveProgress();
+                } else {
+                    raceAgainButton.textContent = "Play Again";
+                    nextLevelButton.classList.add('hidden');
+                    winnerText.textContent = `Campaign Completed!`;
+                    winnerSubtext.textContent = `Amazing teamwork! You conquered all levels!`;
+                }
             }
             showScreen('winner-screen');
         }
@@ -1464,25 +2378,20 @@
         let cameraOffset = new THREE.Vector3(0, 5, 8);
         const smoothness = 0.05;
         function updateCamera(camera, player) {
-            // 1. Calculate the ideal camera position as before
             const idealOffset = cameraOffset.clone().applyQuaternion(player.quaternion);
             let targetPosition = player.position.clone().add(idealOffset);
 
-            // 2. Check for collisions between the player and the camera
-            const playerHead = player.position.clone().add(new THREE.Vector3(0, 1, 0)); // Raycast from near player's head
+            const playerHead = player.position.clone().add(new THREE.Vector3(0, 1, 0)); 
             const direction = targetPosition.clone().sub(playerHead).normalize();
             const distance = playerHead.distanceTo(targetPosition);
             const raycaster = new THREE.Raycaster(playerHead, direction, 0, distance);
 
-            const intersects = raycaster.intersectObjects(platforms, false); // Don't check children
+            const intersects = raycaster.intersectObjects(platforms, false); 
 
             if (intersects.length > 0) {
-                // If the ray hits a platform, move the camera to the intersection point
-                // instead of its ideal position behind the wall.
-                targetPosition = intersects[0].point.clone().sub(direction.multiplyScalar(0.5)); // Pull back slightly from the wall
+                targetPosition = intersects[0].point.clone().sub(direction.multiplyScalar(0.5)); 
             }
 
-            // 3. Smoothly move and look at the player as before
             camera.position.lerp(targetPosition, smoothness);
             const lookAtTarget = player.position.clone();
             lookAtTarget.y += 0.5;
@@ -1494,17 +2403,22 @@
             animationFrameId = requestAnimationFrame(animate);
     
             if (gameState === 'playing') {
-                // NEW: Animate collectibles
                 collectibles.forEach(gemData => {
                     gemData.mesh.rotation.y += 0.02;
                 });
                 updateInteractiveObjects();
                 updatePressurePlates();
+                updateDoors();
                 updatePushableObjects();
                 updateDualPressurePlates();
+                updateParticles();
+                updatePlayerSteam();
+                updateTeleporters();
+                updateSpeedBoosts();
+                updateCrumblingPlatforms();
                 players.forEach((player, index) => updatePlayer(player, index));
                 updateCheckpoints();
-                checkTeamworkWin(); // NEW
+                checkTeamworkWin(); 
             }
     
             const screenWidth = window.innerWidth;
@@ -1534,6 +2448,7 @@
         function showScreen(screenId) {
             mainMenu.classList.add('hidden');
             submenu.classList.add('hidden');
+            levelSelectMenu.classList.add('hidden');
             gameContainer.classList.add('hidden');
             confirmationDialog.classList.add('hidden');
             winnerScreen.classList.add('hidden');
@@ -1544,8 +2459,8 @@
             const animParts = playerData.object.userData.anim;
             if (!animParts) return;
             playerData.walkPhase = 0;
-            animParts.body.position.y = 0.8;
-            animParts.headGroup.position.y = 1.5;
+            animParts.body.position.y = 0.75;
+            animParts.headGroup.position.y = 1.35;
             animParts.armL.rotation.set(0, 0, 0);
             animParts.armR.rotation.set(0, 0, 0);
             animParts.legL.rotation.set(0, 0, 0);
@@ -1554,18 +2469,18 @@
 
         function resetLevelState(isNewGame) {
             raceFinished = false;
-            const defaultSpawn1 = new THREE.Vector3(-2, 0.5, 0);
-            const defaultSpawn2 = new THREE.Vector3(2, 0.5, 0);
             redCollectedCount = 0;
             blueCollectedCount = 0;
             neutralCollectedCount = 0;
     
             if (gameMode === 'competition') {
-                players[0].spawnPoint.set(-6, 1.5, 2);
-                players[1].spawnPoint.set(6, 1.5, 2);
-            } else { // Teamwork
-                let p1Spawn = isNewGame || !savedSpawnPoint ? defaultSpawn1 : new THREE.Vector3().copy(savedSpawnPoint);
-                let p2Spawn = isNewGame || !savedSpawnPoint ? defaultSpawn2 : new THREE.Vector3().copy(savedSpawnPoint);
+                const lvl = competitionLevels[currentLevelIndex];
+                players[0].spawnPoint.set(...lvl.spawn1);
+                players[1].spawnPoint.set(...lvl.spawn2);
+            } else { 
+                const lvl = teamworkLevels[currentLevelIndex];
+                let p1Spawn = isNewGame || !savedSpawnPoint ? new THREE.Vector3(...lvl.spawn1) : new THREE.Vector3().copy(savedSpawnPoint);
+                let p2Spawn = isNewGame || !savedSpawnPoint ? new THREE.Vector3(...lvl.spawn2) : new THREE.Vector3().copy(savedSpawnPoint);
                 players[0].spawnPoint.copy(p1Spawn);
                 players[1].spawnPoint.copy(p2Spawn);
             }
@@ -1575,7 +2490,9 @@
                 p.velocityY = 0;
                 p.isGrounded = true;
                 p.groundedOn = null;
+                p.speedBoostTimer = 0;
                 resetPlayerAnimation(p);
+                triggerSpawnBurst(p.spawnPoint, p.type);
             });
         }
     
@@ -1592,7 +2509,6 @@
         }
     
         function startGame(mode, isResume = false) {
-            // Resume audio context on user interaction - this is crucial for browsers
             if (listener1.context.state === 'suspended') {
                 listener1.context.resume();
             }
@@ -1600,6 +2516,9 @@
             gameMode = mode;
             if (mode === 'teamwork') {
                 if (CompetitionMusic.isPlaying) CompetitionMusic.stop();
+                if (isResume) {
+                    currentLevelIndex = highestLevelUnlocked;
+                }
                 buildTeamworkLevel();
                 if (!SurvivalMusic.isPlaying) {
                     SurvivalMusic.play();
@@ -1703,25 +2622,32 @@
             updateSubmenuButtons();
             showScreen('submenu');
         });
-        competitionButton.addEventListener('click', () => startGame('competition', false));
+        competitionButton.addEventListener('click', () => showLevelSelect('competition'));
         backToMainButton.addEventListener('click', () => showScreen('main-menu'));
         resumeGameButton.addEventListener('click', () => startGame('teamwork', true));
-        startGameButton.addEventListener('click', () => startGame('teamwork', false));
+        startGameButton.addEventListener('click', () => showLevelSelect('teamwork'));
         newGameButton.addEventListener('click', () => showScreen('confirmation-dialog'));
         confirmYesButton.addEventListener('click', () => {
             localStorage.removeItem('3dup-up_progress');
             localStorage.removeItem('3dup-up_spawnPoint');
             hasSavedProgress = false;
             savedSpawnPoint = null;
-            startGame('teamwork', false);
+            showLevelSelect('teamwork');
         });
         confirmNoButton.addEventListener('click', () => showScreen('submenu'));
-        raceAgainButton.addEventListener('click', () => {
-            if (gameMode === 'competition') {
-                startGame('competition', false);
+        levelBackButton.addEventListener('click', () => {
+            if (gameMode === 'teamwork') {
+                showScreen('submenu');
             } else {
-                startGame('teamwork', false);
+                showScreen('main-menu');
             }
+        });
+        nextLevelButton.addEventListener('click', () => {
+            currentLevelIndex++;
+            startGame(gameMode, false);
+        });
+        raceAgainButton.addEventListener('click', () => {
+            startGame(gameMode, false);
         });
         backToMenuButton.addEventListener('click', () => {
             showScreen('main-menu');
